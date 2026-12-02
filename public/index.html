@@ -34,6 +34,13 @@ html,body{background:#1d1f22}
 .meter i{display:block;height:9px;background:#0d0e10;border-radius:5px;overflow:hidden;margin-top:3px}
 .meter em{display:block;height:100%;width:100%;background:var(--y);transition:width .15s}
 #hpbar{background:var(--o)}
+/* v85: health bar with a white trail that shows the damage you just took, quarter ticks and a red pulse when you're low */
+.meter i{position:relative;box-shadow:inset 0 1px 2px #000a,0 0 0 1px #ffffff1a}
+.meter i::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),#0007 calc(25% - 1px) 25%);pointer-events:none}
+#hpbar{position:relative;background:linear-gradient(#ffb066,#ff6a13 55%,#d24e08)}
+#hptr{position:absolute;left:0;top:0;bottom:0;width:100%;background:#fff;opacity:.7;transition:width .45s ease-out .3s}
+.meter.low #hpbar{background:linear-gradient(#ff8a7a,#e5281c 55%,#a81810)}.meter.low i{animation:hpl .8s ease-in-out infinite}
+@keyframes hpl{50%{box-shadow:inset 0 1px 2px #000a,0 0 0 2px #ff3b2fb3,0 0 10px #ff3b2f}}
 #stage{flex:1;position:relative;overflow:hidden}
 #cv,#jc{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #jc{pointer-events:none}
@@ -76,7 +83,7 @@ html,body{background:#1d1f22}
 .wp.main .ar{top:22px}
 #fireBtn.work{background:#ffc20ed9;font-size:14px}
 #fireBtn.work::after{content:'hold to work'}
-#ammo{position:absolute;left:50%;top:calc(50% + 24px);transform:translateX(-50%);pointer-events:none;z-index:2;font:700 13px/1.2 Impact,'Arial Black',sans-serif;letter-spacing:.5px;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;text-align:center;white-space:nowrap}
+#ammo{position:absolute;left:50%;top:calc(50% + 32px);transform:translateX(-50%);pointer-events:none;z-index:2;background:#0007;padding:3px 10px 2px;border-radius:10px;border:1px solid #ffffff1f;font:700 12px/1.2 Impact,'Arial Black',sans-serif;letter-spacing:.5px;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;text-align:center;white-space:nowrap}
 #ammo.low{color:#ffc20e}#ammo.out{color:#ff5a4f}#ammo small{display:block;font:600 11px/1.3 system-ui,sans-serif;color:#ffd98a}
 #shopList .si.up{margin-left:16px;border-style:dashed;opacity:.95}#shopList .si.up b{font-size:.95em}
 #abfx{position:absolute;inset:0;pointer-events:none;z-index:1;transition:box-shadow .35s}
@@ -93,8 +100,11 @@ html,body{background:#1d1f22}
 @keyframes rphone{0%,25%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 @media (prefers-reduced-motion:reduce){.rphone{animation:none;transform:rotate(-90deg)}}
 #xh{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;pointer-events:none;z-index:2}
-#xh::before,#xh::after{content:"";position:absolute;background:#fff;box-shadow:0 0 0 1px #0008}
-#xh::before{left:10px;top:2px;width:2px;height:18px}#xh::after{top:10px;left:2px;height:2px;width:18px}
+/* v85: four-tick crosshair with a centre dot. The gap opens while you move or after recoil and closes when you stand still; it turns red over a zombie */
+#xh{--g:4px}#xh i,#xh b{position:absolute;background:#fff;box-shadow:0 0 0 1px #000b;border-radius:1px;transition:background .08s}
+#xh i:nth-child(1){left:10px;width:2px;height:7px;bottom:calc(11px + var(--g))}#xh i:nth-child(2){left:10px;width:2px;height:7px;top:calc(11px + var(--g))}
+#xh i:nth-child(3){top:10px;height:2px;width:7px;right:calc(11px + var(--g))}#xh i:nth-child(4){top:10px;height:2px;width:7px;left:calc(11px + var(--g))}
+#xh b{left:9.5px;top:9.5px;width:3px;height:3px;border-radius:50%}#xh.on i,#xh.on b{background:#ff4a3a}
 #hm{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:none;opacity:0;z-index:2;
   background:linear-gradient(45deg,transparent 46%,#fff 46% 54%,transparent 54%) center/100% 100%,linear-gradient(-45deg,transparent 46%,#fff 46% 54%,transparent 54%) center/100% 100%;
   -webkit-mask:radial-gradient(circle,transparent 7px,#000 7.5px);mask:radial-gradient(circle,transparent 7px,#000 7.5px);filter:drop-shadow(0 0 1px #000)}
@@ -281,7 +291,7 @@ details ul{margin-top:10px;font-size:15px}
     <div class="phase"><b id="phase">Day 1</b><span id="sub">Catch your breath</span></div>
     <div class="stat"><span>Kills</span><b id="kills">0</b></div>
     <div class="meters">
-      <div class="meter"><span id="hplab">Crew</span><i><em id="hpbar"></em></i></div>
+      <div class="meter"><span id="hplab">Crew</span><i><s id="hptr"></s><em id="hpbar"></em></i></div>
     </div>
   </header>
   <div class="tape"></div>
@@ -295,7 +305,7 @@ details ul{margin-top:10px;font-size:15px}
     <div id="wh"></div>
     <button id="pauseBtn" aria-label="Pause" hidden>II</button>
     <div id="hurt"></div>
-    <div id="xh"></div>
+    <div id="xh"><i></i><i></i><i></i><i></i><b></b></div>
     <div id="ammo" hidden></div>
     <div id="abfx"></div>
     <div id="hm"></div>
@@ -2535,12 +2545,13 @@ function aimPitch(){return VIEW3&&!CR.on?tpAim().p:S.p.pitch}
 const _ad=new THREE.Vector3();let tpA={t:-1,a:0,p:0};
 function tpAim(){if(tpA.t===S.time)return tpA;const p=S.p,f=p.f||0,c=camera.position;camera.getWorldDirection(_ad);
   let hx=c.x+_ad.x*40,hy=c.y+_ad.y*40,hz=c.z+_ad.z*40;
-  outer:for(let k=Math.max(.3,TPD-.2);k<40;k+=.15){const x=c.x+_ad.x*k,y=c.y+_ad.y*k,z=c.z+_ad.z*k,px=(x+COLS/2)*T,py=(z+ROWS/2)*T,fl=f?f*FH:(TERR?gH(px,py):0);
+  let zh=0;outer:for(let k=VIEW3&&!CR.on?Math.max(.3,TPD-.2):.3;k<40;k+=.15){const x=c.x+_ad.x*k,y=c.y+_ad.y*k,z=c.z+_ad.z*k,px=(x+COLS/2)*T,py=(z+ROWS/2)*T,fl=f?f*FH:(TERR?gH(px,py):0);
     if(y<fl){hx=x;hy=fl;hz=z;break}
-    for(const q of S.zs){if(q.dead||(q.f||0)!==f)continue;const b=f?f*FH:gH(q.x,q.y);if(Math.hypot(q.x-px,q.y-py)<ZT[q.t].r&&y>b&&y<b+zH(q)){hx=x;hy=y;hz=z;break outer}}
+    for(const q of S.zs){if(q.dead||(q.f||0)!==f)continue;const b=f?f*FH:gH(q.x,q.y);if(Math.hypot(q.x-px,q.y-py)<ZT[q.t].r&&y>b&&y<b+zH(q)){hx=x;hy=y;hz=z;zh=1;break outer}}
     if(inGrid(px,py)){const i=tileIdx(px,py),v=SOLIDF[f][i];if(v&&v!==5&&v!==7&&v!==9&&y<objTop(i,f)+(f?f*FH:0)){hx=x;hy=y;hz=z;break}}}
   const tx=(hx+COLS/2)*T,ty=(hz+ROWS/2)*T,d=Math.hypot(tx-p.x,ty-p.y)/T,base=(f?f*FH:(TERR?gH(p.x,p.y):0))+SHOT_H;
-  tpA={t:S.time,a:d>.4?Math.atan2(ty-p.y,tx-p.x):p.face,p:Math.atan2(hy-base,Math.max(.4,d))};return tpA}
+  tpA={t:S.time,a:d>.4?Math.atan2(ty-p.y,tx-p.x):p.face,p:Math.atan2(hy-base,Math.max(.4,d)),z:zh};return tpA}
+let xhG=4,xhN=0;const xhP={x:0,y:0};
 function fire(x,y,z,dmg,h=.75){return fireA(x,y,Math.atan2(z.y-y,z.x-x),dmg,h)}
 const adiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return Math.abs(d)};
 function inFront(x,y,a,r,cone){const out=[];for(const z of S.zs){if(z.dead||z.f!==S.p.f||!inGrid(z.x,z.y))continue;const d=Math.hypot(z.x-x,z.y-y);if(d<r+ZT[z.t].r&&(d<14||adiff(Math.atan2(z.y-y,z.x-x),a)<cone)&&los(x,y,z.x,z.y))out.push([z,d])}return out.sort((p,q)=>p[1]-q[1]).map(p=>p[0])}
@@ -3292,7 +3303,7 @@ function navBFS(src){navD.fill(-1);navD[src]=0;const q=[src];for(let h=0;h<q.len
 const jobLabel=j=>j.k==='haul'?(j.stage===0?'Pick up lumber':'Drop off lumber'):JOBS[j.k].name;
 function wpUpdate(dt){nailWp();const show=S&&S.running&&!S.paused&&(S.phase==='day'||S.phase==='night')&&S.jobs,T0=performance.now()/1000;
   if(!show){for(const el of wpEls)el.style.opacity='0';for(const c of chevs)c.visible=false;return}
-  camera.updateMatrixWorld();const p=S.p,open=S.jobs.filter(j=>!j.done);let main=null,md=1e9;
+  camera.updateMatrixWorld();const p=S.p,open=S.jobs.filter(j=>!j.done),placed=[];let main=null,md=1e9;
   for(const j of open){const t=jobTarget(j),d=Math.hypot(t.x-p.x,t.y-p.y);if(d<md){md=d;main=j}}
   const dry=S.phase==='night'&&S.nails===0&&S.eq.some(k=>NAILW[k]);
   wpEls.forEach((el,n)=>{const j=open[n];if(!j||dry){el.style.opacity='0';return}
@@ -3300,7 +3311,9 @@ function wpUpdate(dt){nailWp();const show=S&&S.running&&!S.paused&&(S.phase==='d
     tmpV.set(X3(t.x),1.75+Math.sin(T0*3+n)*.08,Z3(t.y)).project(camera);let x=tmpV.x,y=tmpV.y;const behind=tmpV.z>1;
     if(behind){x=-x;y=-y;if(Math.abs(x)<.05&&Math.abs(y)<.05)y=-1}
     const edge=behind||Math.abs(x)>.84||Math.abs(y)>.74;if(edge){const k=Math.min(.84/Math.max(1e-3,Math.abs(x)),.74/Math.max(1e-3,Math.abs(y)));x*=k;y*=k}
-    const sx=(x*.5+.5)*cw,sy=(-y*.5+.5)*ch;
+    let sx=(x*.5+.5)*cw,sy=(-y*.5+.5)*ch;
+    /* v85: markers pinned to the same screen edge stack instead of piling on top of each other */
+    if(edge&&S.nearJob!==j){const side=Math.abs(x)/.84>=Math.abs(y)/.74-1e-3;for(let k=0;k<6;k++){if(!placed.some(q=>Math.abs(q[0]-sx)<64&&Math.abs(q[1]-sy)<60))break;if(side)sy+=sy>ch/2?-60:60;else sx+=sx>cw/2?-72:72}placed.push([sx,sy])}
     el.style.opacity=S.nearJob===j?'0':'1';el.style.transform=`translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translate(-50%,-50%) scale(${isMain?1:.8})`;
     el.style.setProperty('--c',col);el.classList.toggle('edge',edge);el.classList.toggle('main',isMain);
     const ar=el.children[0];if(edge){ar.style.display='block';ar.style.transform=`translate(-50%,-50%) rotate(${Math.atan2(x,y).toFixed(3)}rad) translate(0,-34px)`}else ar.style.display='none';
@@ -3552,6 +3565,8 @@ function nailsUpdate(dt){S.dryT=(S.dryT||0)-dt;for(const d of DEP)d.cd=Math.max(
     const sub=f?f:NAILW[S.tool]&&S.nails===0?'Follow the yellow beacons to a nail crate':G&&!rl&&m===0?key:G&&!rl&&m<=Math.ceil(G.n/4)?'Low ammo · '+key:'';
     const h=top+(sub?'<small>'+sub+'</small>':'');if(el.innerHTML!==h)el.innerHTML=h;el.className=(NAILW[S.tool]&&S.nails===0)||(G&&m===0&&!rl)?'out':(NAILW[S.tool]&&S.nails<=NAIL_LOW)||(G&&m<=Math.ceil(G.n/4))?'low':''}}
 function update(dt){KSRC='';craneUpdate(dt);nailsUpdate(dt);abUpdate(dt);
+  /* v85: little dust puffs kick up from your boots when you run outside */
+  {const p=S.p;if(p._fx===undefined){p._fx=p.x;p._fy=p.y}const mv=Math.hypot(p.x-p._fx,p.y-p._fy);p._fx=p.x;p._fy=p.y;if(mv<T){p._st=(p._st||0)+mv;if(p._st>T*.9){p._st=0;if(!p.f&&!p.down&&mv/Math.max(dt,1e-3)>T*2.5){FXB=0;smoke(p.x,p.y,.04,S.dark>.5?'#5d5a55':'#b3ab9b',3)}}}}
   S.time+=dt;S.dark+=((S.phase==='night'?1:0)-S.dark)*Math.min(1,dt*1.2);
   if(S.phase==='day'){pMove(dt,S.carry?115:170);S.p.hurtT=0;jobsUpdate(dt);if(S.dog&&pNode()!==flowFrom)computeFlow()}
   {const nm=roomName(S.p.f,Math.floor(S.p.x/T),Math.floor(S.p.y/T));if(nm&&nm!==room){room=nm;$('#room').textContent=room}}
@@ -3767,7 +3782,8 @@ function lights(dt){const d=S?S.dark:0,t=S?S.time:performance.now()/1000;
     if(x-cx>6)x-=12;else if(x-cx<-6)x+=12;if(z-cz>6)z-=12;else if(z-cz<-6)z+=12;if(y>3)y=.05;else if(y<0)y=3;dustPos[i*3]=x;dustPos[i*3+1]=y;dustPos[i*3+2]=z}
    dustG.attributes.position.needsUpdate=true;dustM.opacity=lerp(.3,.55,d)}
   if(S&&S.muz>0){S.muz=Math.max(0,S.muz-dt);const p=S.p;muzLight.position.set(X3(p.x)+Math.cos(p.face)*.5,1+(p.fy||0),Z3(p.y)+Math.sin(p.face)*.5);muzLight.intensity=S.muz/.06*2.2}else muzLight.intensity=0;
-  if(S){const hm=$('#hm');if(S.hitT>0){S.hitT-=dt;hm.style.opacity=String(Math.max(0,Math.min(1,S.hitT*8)));hm.classList.toggle('kill',!!S.hitKill)}else hm.style.opacity='0';
+  if(S){{const xh=$('#xh'),p=S.p;if(!xh.hidden&&dt>0){const sp=Math.hypot(p.x-xhP.x,p.y-xhP.y)/dt/T;xhP.x=p.x;xhP.y=p.y;const g=4+Math.min(5,sp*.9)+Math.min(8,(p.recoil||0)*4);xhG+=(g-xhG)*Math.min(1,dt*14);xh.style.setProperty('--g',xhG.toFixed(1)+'px');if(++xhN%3===0)xh.classList.toggle('on',S.phase==='night'&&!CR.on&&!!tpAim().z)}}
+    const hm=$('#hm');if(S.hitT>0){S.hitT-=dt;hm.style.opacity=String(Math.max(0,Math.min(1,S.hitT*8)));hm.classList.toggle('kill',!!S.hitKill)}else hm.style.opacity='0';
     const dd=$('#dmgDir');if(S.dmgT>0){S.dmgT-=dt;dd.style.opacity=String(Math.min(1,S.dmgT*2.5));dd.style.transform='translate(-50%,-50%) rotate('+S.dmgA+'rad)'}else dd.style.opacity='0'}}
 function sync(dt){
   barN=0;
@@ -4168,7 +4184,7 @@ function ui(){if(!S)return;const n=S.phase==='night';
   $('#sub').textContent=n?'Night · '+((NET.guest?NET.ql:S.queue.length)+S.zs.length)+' zombies left':'Daytime · catch your breath';
   if(S.surv){const sv=S.surv;$('#phase').textContent='Survival · Wave '+Math.max(1,sv.between?sv.wave+1:sv.wave);$('#sub').textContent=(sv.between?'Break · '+Math.max(0,Math.ceil(sv.breakT))+' s':(S.queue.length+S.zs.length)+' zombies left')+' · $'+sv.cash;survUseUI()}
   $('#kills').textContent=S.kills;netHud();
-  $('#hpbar').style.width=clamp(S.p.hp/S.p.max,0,1)*100+'%';$('#hplab').textContent='Health '+Math.ceil(S.p.hp)+' / '+S.p.max;
+  {const w=clamp(S.p.hp/S.p.max,0,1)*100+'%',hb=$('#hpbar');if(hb.style.width!==w){hb.style.width=w;$('#hptr').style.width=w}hb.parentNode.parentNode.classList.toggle('low',S.p.hp>0&&S.p.hp/S.p.max<.3)}$('#hplab').textContent='Health '+Math.ceil(S.p.hp)+' / '+S.p.max;
   document.querySelectorAll('.tb[data-t]').forEach(b=>{const t=b.dataset.t;b.classList.toggle('on',S.tool===t);b.querySelector('small').textContent=(S.eq.indexOf(t)+1)+' · Lv '+(S.wl[t]||1)+(t==='saw'?' · '+Math.ceil(S.fuel)+'%':t==='torch'?' · '+Math.ceil(S.gas)+'%':NAILW[t]?' · '+S.nails:'')});
   {const wb=$('#workBtn'),show=n&&!!S.nearJob&&!CR.on&&!S.p.down&&matchMedia('(pointer:coarse)').matches;if(wb.hidden===show)wb.hidden=!show;if(!show&&working&&S.phase==='night'&&!keys.has('e')){working=false;wb.classList.remove('held')}}
   const wk=!n&&!!S.nearJob&&!CR.on,fl=CR.on?'DROP':wk?'WORK':'FIRE';fb.hidden=!(n||wk||CR.on);fb.classList.toggle('work',wk);fb.classList.toggle('build',CR.on);if(fb.textContent!==fl)fb.textContent=fl;$('#xh').hidden=!n||CR.on;jobsUI();
