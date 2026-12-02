@@ -281,6 +281,61 @@ details ul{margin-top:10px;font-size:15px}
 #coop .best{min-height:1.3em}
 #coopBack{margin-top:12px}
 @media(prefers-reduced-motion:reduce){#banner.show{animation-duration:.01s}}
+/* v86: main menu. A slow dusk fly-over of the site behind it, a big signage-style logo, a hero Play button, mode tiles,
+   and the campaign track, settings and how-to-play in a side column */
+#app.menuOn #hud,#app.menuOn #room,#app.menuOn #pauseBtn,#app.menuOn #jobs,#app.menuOn #xh,#app.menuOn #ammo{visibility:hidden}
+#intro{background:radial-gradient(110% 90% at 78% 35%,#0b0c0e00 0%,#0b0c0e70 55%,#0b0c0ed9 100%),linear-gradient(90deg,#0b0c0ef2 0%,#0b0c0ebf 42%,#0b0c0e2e 72%,#0b0c0e66 100%)}
+#intro .mm{width:min(960px,100%);max-height:100%;overflow:auto;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;align-items:start;scrollbar-width:none;padding:2px}
+#intro .mm::-webkit-scrollbar{display:none}
+#intro .mm>*{animation:mmIn .6s cubic-bezier(.2,.8,.2,1) both}#intro .mR{animation-delay:.1s}
+@keyframes mmIn{from{opacity:0;transform:translateY(16px)}}
+.logo{margin:0 0 14px}
+.logo .tag{display:inline-block;font:700 12px/1.3 'Barlow Condensed',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#111;background:var(--y);padding:2px 9px;border-radius:3px;transform:skew(-8deg)}
+.logo h1{margin:8px 0 0;font:clamp(36px,10vh,60px)/.92 Bungee,sans-serif;color:var(--y);text-shadow:0 3px 0 #7a5200,0 8px 22px #000d}
+.logo h1 span,.logo h1 em{display:block}
+.logo h1 em{font-style:normal;color:var(--o);text-shadow:0 3px 0 #6b2400,0 8px 22px #000d,0 0 30px #ff6a1370;animation:flick 7s infinite}
+@keyframes flick{0%,90%,100%{opacity:1}91%{opacity:.3}92%{opacity:1}94%{opacity:.55}95%{opacity:1}}
+.logo .lt{display:block;height:8px;width:min(340px,85%);margin-top:12px;border-radius:2px;background:repeating-linear-gradient(-45deg,var(--y) 0 10px,#111 10px 20px);box-shadow:0 3px 10px #000b}
+#intro .wallet{margin:0 0 12px}
+#intro .wallet div,.mode,.mR .panel,#intro details{background:#1a1c1fd4;border:1px solid #ffffff17;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#intro .wallet div{padding:6px 10px}#intro .wallet b{font-size:19px}#intro .wallet span{font-size:12px}
+#intro .mbtns{grid-template-columns:1.7fr 1fr}
+#startBtn{min-height:62px;font-size:23px;position:relative;overflow:hidden;box-shadow:0 0 0 2px #0007,0 8px 24px #ffc20e40;animation:goPulse 2.6s ease-in-out infinite}
+#startBtn::before{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:repeating-linear-gradient(-45deg,#111 0 8px,transparent 8px 16px);opacity:.5}
+#startBtn::after{content:"";position:absolute;top:0;bottom:0;width:35%;left:-60%;background:linear-gradient(90deg,transparent,#ffffff70,transparent);transform:skew(-20deg);animation:shine 3.4s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%,62%{left:-60%}100%{left:135%}}
+@keyframes goPulse{50%{box-shadow:0 0 0 2px #0007,0 8px 36px #ffc20e85}}
+#startBtn:disabled{animation:none}#startBtn:disabled::after{display:none}
+#startBtn:active{transform:scale(.98)}
+#intro #shopBtn{min-height:62px;font-size:18px;background:#1a1c1fd4;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.nextInfo{margin:8px 2px 12px;font-size:15px;color:#e2ddd3;text-shadow:0 1px 3px #000}.nextInfo b{color:var(--y);font-weight:700}.nextInfo.boss b{color:#ff5a4f}
+.nextInfo:empty{display:none}
+.modes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.mode{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:center;text-align:left;padding:8px 10px;border-radius:11px;border-width:2px;min-height:58px;transition:transform .12s,border-color .15s,box-shadow .15s}
+.mode i{grid-row:1/3;font-style:normal;font-size:24px;line-height:1;filter:drop-shadow(0 2px 3px #000)}
+.mode b{font:14px/1.1 Bungee,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mode small{font:600 13px/1.1 'Barlow Condensed',sans-serif;color:var(--mute)}
+#survBtn{border-color:#4fb3ff59}#bossBtn{border-color:#ff5a4f59}#coopBtn{border-color:#7dff6a4d;margin-top:0}
+#survBtn:hover{border-color:#4fb3ff;box-shadow:0 0 16px #4fb3ff40}#bossBtn:hover{border-color:#ff5a4f;box-shadow:0 0 16px #ff5a4f40}#coopBtn:hover{border-color:#7dff6a;box-shadow:0 0 16px #7dff6a35}
+.mode:hover{transform:translateY(-2px)}.mode:active{transform:scale(.97)}
+.mR .panel{border-radius:12px;padding:10px 12px}
+.mR h3{margin:0 0 8px;font:15px Bungee,sans-serif;color:var(--o);display:flex;justify-content:space-between;align-items:baseline;gap:8px}.mR h3 small{font:600 13px 'Barlow Condensed',sans-serif;color:var(--mute)}
+#intro .levels{gap:4px;margin:0 0 10px}
+#intro .lv{padding:4px 1px;border-radius:7px;background:#0d0e10b3}#intro .lv b{font-size:15px}#intro .lv span{font-size:10px}
+#intro .lv.now{box-shadow:0 0 14px #ffc20e66;background:#ffc20e1f}
+#intro .loadout{margin:0;display:block;font-size:14px;line-height:1.3}#intro .loadout span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.14em;margin-bottom:1px}
+#intro details{margin-top:10px;border-radius:12px;padding:4px 12px}
+#intro details[open]{padding-bottom:12px}
+#intro summary{font:14px Bungee,sans-serif;min-height:36px;display:flex;align-items:center;list-style:none;color:#fff}
+#intro summary::-webkit-details-marker{display:none}
+#intro summary::after{content:"+";margin-left:auto;color:var(--y);font-size:18px}#intro details[open] summary::after{content:"–"}
+#intro .set .btn{display:block;width:100%;margin-top:8px;min-height:40px;font-size:14px}
+#intro .howto p,#intro .howto ul{font-size:14px}
+#intro .best{text-align:left;margin-top:8px}#intro .best:empty{display:none}
+@media (max-width:700px){#intro .mm{grid-template-columns:1fr;gap:12px}#intro{background:#0b0c0ed0}}
+@media (max-height:460px){.logo{margin-bottom:10px}.logo h1{font-size:34px;line-height:1}.logo h1 span,.logo h1 em{display:inline}.logo .lt{margin-top:8px;height:6px}
+  #startBtn,#intro #shopBtn{min-height:52px}#startBtn{font-size:20px}.nextInfo{margin:6px 2px 10px;font-size:14px}.mode{min-height:50px;padding:6px 8px}.mode i{font-size:20px}.mode b{font-size:12px}}
+@media(prefers-reduced-motion:reduce){#intro *{animation:none!important}}
 </style>
 <script src="three.min.js"></script>
 </head>
@@ -320,23 +375,25 @@ details ul{margin-top:10px;font-size:15px}
     <div id="toast"></div>
 
     <div class="ov" id="intro">
-      <div class="card menu"><div class="tape"></div><div class="in">
-        <h1>Graveyard Shift</h1>
+      <div class="mm">
+       <div class="mL">
+        <div class="logo"><span class="tag">Build by day · survive the night</span><h1><span>Graveyard</span> <em>Shift</em></h1><i class="lt"></i></div>
         <div class="rot">Turn your phone sideways for the best view.</div>
-        <div class="wallet"><div><span>Paycheck</span><b id="cash">$0</b></div><div><span>Days</span><b id="bestN">0 survived</b></div></div>
-        <div class="levels" id="levels"></div>
-        <div class="loadout"><span>Loadout</span><b id="loadout"></b></div>
-        <div class="mbtns"><button class="btn go" id="startBtn">Play Day 1</button><button class="btn ghost" id="shopBtn">Shop</button></div>
-        <button class="btn ghost" id="survBtn" style="margin-top:10px">Survival</button>
-        <button class="btn ghost" id="bossBtn">Boss Mode</button>
-        <button class="btn ghost" id="coopBtn">Co-op</button>
+        <div class="wallet"><div><span>Paycheck</span><b id="cash">$0</b></div><div><span>Days survived</span><b id="bestN">0</b></div><div><span>Best wave</span><b id="bestW">–</b></div></div>
+        <div class="mbtns"><button class="btn go" id="startBtn">Play Day 1</button><button class="btn ghost" id="shopBtn">🛒 Shop</button></div>
+        <div class="nextInfo" id="nextInfo"></div>
+        <div class="modes"><button class="mode" id="survBtn"><i>🌊</i><b>Survival</b><small>Endless waves</small></button><button class="mode" id="bossBtn"><i>💀</i><b>Boss Mode</b><small>One boss, one fight</small></button><button class="mode" id="coopBtn"><i>🤝</i><b>Co-op</b><small>Play with friends</small></button></div>
+       </div>
+       <div class="mR">
+        <div class="panel camp"><h3>Campaign <small id="campSub"></small></h3><div class="levels" id="levels"></div><div class="loadout"><span>Loadout</span><b id="loadout"></b></div></div>
+        <details class="set"><summary>⚙️ Settings</summary>
         <button class="btn ghost sndBtn">Sound: On</button>
         <button class="btn ghost sndBtn gfxBtn">Graphics: High</button>
         <button class="btn ghost viewBtn">View: First person</button>
         <div class="vol"><label>Music<input type="range" min="0" max="100" class="volM"></label><label>Effects<input type="range" min="0" max="100" class="volE"></label></div>
         <div class="vol sensBox"><label>Mouse sensitivity<input type="range" min="20" max="300" step="5" class="sensR"></label></div>
-        <div class="best" id="bestIntro"></div>
-        <details><summary>How to play</summary>
+        </details>
+        <details class="howto"><summary>📖 How to play</summary>
         <p>The outbreak hit during the morning shift. <b>The Construction Site</b> is a big fenced lot with two half-built buildings: the main building with seven rooms, and the three-story east building: a warehouse, workshop, locker room and generator room on the ground floor, offices on the 2nd floor and an open top floor. A tower crane stands in the north-west corner: walk to its yellow control panel and use it to swing the jib and drop steel beams on zombies (you stay at the panel, so watch your back). The stairs are along the warehouse's east wall, and you walk straight up them. Zombies will follow you. A yard runs all round. Down at the south end, past the South Lot, is the <b>House Lot</b>: a new house that's only been framed up. You can see and shoot straight through the open stud walls, but you can only walk in through the doorways. The fence is shut tight, but that doesn't help: every night the dead <b>claw their way up out of the ground</b>, anywhere in the yards. Watch for churned dirt and hands breaking the surface, and shoot them before they're all the way up.</p>
         <ul>
           <li><b>First or third person.</b> Switch with the View button in the menu or pause screen, or press V.  Phone: left thumb moves, right thumb looks. Hold FIRE to shoot and slide your thumb on it to turn while firing. Computer (like Call of Duty): WASD moves, the mouse aims (click to lock it, Esc to free it; if it can't lock, push the mouse to a screen edge to keep turning), left click shoots, right click aims down sights, Shift sprints, the mouse wheel or 1–2 switch weapons, G or Q and T use abilities, N or Enter starts the night, R reloads (or tap RELOAD), M turns sound on or off.</li>
@@ -350,7 +407,9 @@ details ul{margin-top:10px;font-size:15px}
           <li><b>Co-op.</b> Tap Co-op, type your name and host a game: you get a 4-character code. Friends who can open this game tap Co-op, type the code and join. When the host starts, everyone drops into the host's day and fights the same horde; only the host starts the night. If you go down, you're back at the start in 6 seconds with 60% health. The crew only loses when everyone is down at once.</li>
           <li>At the end of every day, win or lose, you get paid: <b>$5 per kill</b>, plus a <b>day bonus ($50 + $10 × the day number)</b> when you survive the night. Spend it in the Shop, here on the menu. There's no shopping during a run.</li>
         </ul></details>
-      </div></div>
+        <div class="best" id="bestIntro"></div>
+       </div>
+      </div>
     </div>
 
     <div class="ov" id="shop" hidden>
@@ -3303,17 +3362,20 @@ function navBFS(src){navD.fill(-1);navD[src]=0;const q=[src];for(let h=0;h<q.len
 const jobLabel=j=>j.k==='haul'?(j.stage===0?'Pick up lumber':'Drop off lumber'):JOBS[j.k].name;
 function wpUpdate(dt){nailWp();const show=S&&S.running&&!S.paused&&(S.phase==='day'||S.phase==='night')&&S.jobs,T0=performance.now()/1000;
   if(!show){for(const el of wpEls)el.style.opacity='0';for(const c of chevs)c.visible=false;return}
-  camera.updateMatrixWorld();const p=S.p,open=S.jobs.filter(j=>!j.done),placed=[];let main=null,md=1e9;
+  camera.updateMatrixWorld();const p=S.p,open=S.jobs.filter(j=>!j.done),placed=[],jbE=$('#jobs'),jbB=jbE.innerHTML&&jbE.offsetHeight?jbE.offsetTop+jbE.offsetHeight+34:0,jbR=jbE.offsetLeft+jbE.offsetWidth+30;let main=null,md=1e9;
   for(const j of open){const t=jobTarget(j),d=Math.hypot(t.x-p.x,t.y-p.y);if(d<md){md=d;main=j}}
   const dry=S.phase==='night'&&S.nails===0&&S.eq.some(k=>NAILW[k]);
-  wpEls.forEach((el,n)=>{const j=open[n];if(!j||dry){el.style.opacity='0';return}
+  /* v86: on-screen markers are placed first so the edge markers stack around them */
+  const prj=open.map(j=>{const t=jobTarget(j);tmpV.set(X3(t.x),1.75,Z3(t.y)).project(camera);return tmpV.z>1||Math.abs(tmpV.x)>.84||Math.abs(tmpV.y)>.74?1:0});
+  [...wpEls.keys()].sort((a,b)=>(prj[a]||0)-(prj[b]||0)).forEach(n=>{const el=wpEls[n],j=open[n];if(!j||dry){el.style.opacity='0';return}
     const t=jobTarget(j),d=Math.hypot(t.x-p.x,t.y-p.y)/T,col=JCOL[j.k],isMain=j===main;
     tmpV.set(X3(t.x),1.75+Math.sin(T0*3+n)*.08,Z3(t.y)).project(camera);let x=tmpV.x,y=tmpV.y;const behind=tmpV.z>1;
     if(behind){x=-x;y=-y;if(Math.abs(x)<.05&&Math.abs(y)<.05)y=-1}
     const edge=behind||Math.abs(x)>.84||Math.abs(y)>.74;if(edge){const k=Math.min(.84/Math.max(1e-3,Math.abs(x)),.74/Math.max(1e-3,Math.abs(y)));x*=k;y*=k}
     let sx=(x*.5+.5)*cw,sy=(-y*.5+.5)*ch;
     /* v85: markers pinned to the same screen edge stack instead of piling on top of each other */
-    if(edge&&S.nearJob!==j){const side=Math.abs(x)/.84>=Math.abs(y)/.74-1e-3;for(let k=0;k<6;k++){if(!placed.some(q=>Math.abs(q[0]-sx)<64&&Math.abs(q[1]-sy)<60))break;if(side)sy+=sy>ch/2?-60:60;else sx+=sx>cw/2?-72:72}placed.push([sx,sy])}
+    if(edge){const hw=el.offsetWidth/2*(isMain?1:.8)+6;if(hw*2<cw)sx=Math.max(hw,Math.min(cw-hw,sx))}if(edge&&S.nearJob!==j&&jbB&&sx<jbR&&sy<jbB)sy=Math.min(ch-40,jbB);
+    if(edge&&S.nearJob!==j){const side=Math.abs(x)/.84>=Math.abs(y)/.74-1e-3;for(let k=0;k<6;k++){if(!placed.some(q=>Math.abs(q[0]-sx)<64&&Math.abs(q[1]-sy)<72))break;if(side)sy+=sy>ch/2&&!(jbB&&sx<jbR)?-74:74;else sx+=sx>cw/2?-72:72}placed.push([sx,sy])}else if(S.nearJob!==j)placed.push([sx,sy]);
     el.style.opacity=S.nearJob===j?'0':'1';el.style.transform=`translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translate(-50%,-50%) scale(${isMain?1:.8})`;
     el.style.setProperty('--c',col);el.classList.toggle('edge',edge);el.classList.toggle('main',isMain);
     const ar=el.children[0];if(edge){ar.style.display='block';ar.style.transform=`translate(-50%,-50%) rotate(${Math.atan2(x,y).toFixed(3)}rad) translate(0,-34px)`}else ar.style.display='none';
@@ -3743,6 +3805,8 @@ function camUpdate(dt){
   const portrait=camera.aspect<1,fov=Math.round((portrait?84:62)*(1-ADSK*.38)*10)/10;if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
   camera.rotation.order='YXZ';
   if(!S){const t=performance.now()/9000;camera.position.set(Math.cos(t)*14,7,Math.sin(t)*14);camera.lookAt(0,0,0);return}
+  /* v86: behind the menus, a slow dusk fly-over of the site */
+  if(!S.running&&!CR.on){const t=performance.now()/1000*.035+.8,R=SURVMAP?30:27;camera.position.set(Math.cos(t)*R,13+Math.sin(t*1.7)*1.5,Math.sin(t)*R);camera.lookAt(Math.cos(t+.9)*3,1.2,Math.sin(t+.9)*3);return}
   if(CR.on&&S.running){const c=Math.cos(CR.th),s=Math.sin(CR.th),tx=CR.mx+c*CR.r,tz=CR.mz+s*CR.r;if(!CR.cp){CR.cp=new THREE.Vector3();CR.cl=new THREE.Vector3();CR.snap=1}
     /* hook cam (default): just behind and above the load, looking down at the drop zone. Cab cam: from the crane cab */
     if(CR.view)tmpV.set(CR.mx-c*2.2,CR.H+3,CR.mz-s*2.2);else tmpV.set(tx-c*5.5,9.5,tz-s*5.5);
@@ -3763,7 +3827,7 @@ function camUpdate(dt){
   camera.position.set(x,eye+fy,z);camera.rotation.set(p.down>0?-.2:p.pitch-(S.kick||0)*.06,-p.face-Math.PI/2,roll);
   if(S.shake>0){camera.position.x+=(Math.random()-.5)*S.shake*.012;camera.position.y+=(Math.random()-.5)*S.shake*.012}
 }
-function lights(dt){const d=S?S.dark:0,t=S?S.time:performance.now()/1000;
+function lights(dt){const d=S?(S.running?S.dark:.68):0,t=S?S.time:performance.now()/1000;
   hemi.intensity=lerp(ENV?.42:.9,.14,d)+(CR.on&&S&&S.running?.35*d:0);sun.intensity=lerp(ENV?1.75:1.5,.3,d);{const ei=lerp(1,.07,d);if(Math.abs(ei-envI)>.01){envI=ei;for(const m of GMATS)m.envMapIntensity=ei}}sun.color.copy(sunDay).lerp(moonC,d);
   scene.background.copy(skyDay).lerp(skyNight,d);scene.fog.color.set('#d4ddd8').lerp(fogNight,d);scene.fog.near=lerp(32,10,d);scene.fog.far=lerp(90,46,d);if(CR.on&&S&&S.running){scene.fog.near+=25;scene.fog.far+=45}
   {const hex='#'+scene.background.getHexString();if(hex!==lastEdge){lastEdge=hex;document.documentElement.style.setProperty('--edge',hex)}}
@@ -4114,10 +4178,12 @@ const PRICE=(c,tx=c)=>{if(!c)return 0;const v=c*(1.5+c/1500)*TOPX(tx);return v<5
 for(const L of[WEAP,ARMOR,ABIL,PETS,CHARS])for(const it of L){it.cost0=it.cost||0;if(it.cost)it.cost=PRICE(it.cost)}
 for(const u of UPG){const f=u.cost;u.cost=l=>PRICE(f(l))}
 const weapName=k=>WEAP.find(w=>w.id===k).name,DOG_COST=PRICE(600);
-function menuUI(){{const bb=$('#bossBtn');if(bb){P.bossW=P.bossW||{};const nb=Object.keys(P.bossW).length;bb.style.display=SURVMAP?'none':'';bb.textContent='Boss Mode'+(nb?' · '+nb+'/'+Object.keys(BOSS).length+' beaten':'')}}{const sb=$('#survBtn');if(sb)sb.textContent=SURVMAP?'Back to the campaign':survBest?'Survival · best: wave '+survBest:'Survival'}$('#cash').textContent='$'+P.cash;$('#bestN').textContent=(P.level-1)+' survived';$('#startBtn').textContent='Play Day '+P.level;
+function modeSet(el,t,s){const b=el.querySelector('b'),m=el.querySelector('small');if(!b||!m){el.textContent=t+(s?' · '+s:'');return}if(b.textContent!==t)b.textContent=t;if(m.textContent!==s)m.textContent=s}
+function menuUI(){{const bb=$('#bossBtn');if(bb){P.bossW=P.bossW||{};const nb=Object.keys(P.bossW).length;bb.style.display=SURVMAP?'none':'';modeSet(bb,'Boss Mode',nb?nb+'/'+Object.keys(BOSS).length+' beaten':'One boss, one fight')}}{const sb=$('#survBtn');if(sb){modeSet(sb,SURVMAP?'Campaign':'Survival',SURVMAP?'Back to the job site':survBest?'Best: wave '+survBest:'Endless waves');sb.querySelector('i')&&(sb.querySelector('i').textContent=SURVMAP?'🏗️':'🌊')}}$('#cash').textContent='$'+P.cash;$('#bestN').textContent=String(P.level-1);{const bw=$('#bestW');if(bw)bw.textContent=survBest?'Wave '+survBest:'–'}$('#startBtn').textContent='▶ Play Day '+P.level;
+  {const ni=$('#nextInfo'),L=P.level,boss=L%5===0;if(ni){ni.className='nextInfo'+(boss?' boss':'');ni.innerHTML=SURVMAP?'<b>Survival site.</b> Buy weapons off the walls and hold out.':boss?'<b>Day '+L+': boss night.</b> The Foreman is coming.':'<b>Day '+L+'.</b> Three jobs by day, then the horde comes up.'}const cs=$('#campSub');if(cs)cs.textContent=(L-1)+' day'+(L-1===1?'':'s')+' survived'}
   $('#loadout').textContent=CHAR(P.char).name+' ('+CHAR(P.char).trade+') · '+P.eq.map(weapName).join(' + ')+' · '+armorOf(P.wear).name+(P.pet&&P.pets[P.pet]?' · '+petOf(P.pet).name:'');
   const L=P.level,from=Math.max(1,L-3);let h='';for(let i=from;i<from+7;i++)h+=`<div class="lv ${i<L?'done':i===L?'now':'lock'}"><b>${i}</b><span>${i<L?'Survived':i===L?'Next':i%5===0?'Boss':'Locked'}</span></div>`;$('#levels').innerHTML=h;netMenu();
-  if(SURVMAP){$('#startBtn').textContent='Start survival';for(const q of['#levels','.loadout','#shopBtn','#coopBtn'])$(q).style.display='none';$('#bestIntro').textContent='Survival site · best: wave '+survBest+'. Buy weapons off the walls, pay to open doors, survive the waves.'}}
+  if(SURVMAP){$('#startBtn').textContent='Start survival';for(const q of['#levels','.loadout','#shopBtn','#coopBtn'])$(q).style.display='none';$('#bestIntro').textContent='Survival site · best: wave '+survBest+'. Buy weapons off the walls, pay to open doors, survive the waves.';$('#startBtn').textContent='▶ Start survival';const cp=$('.camp');if(cp)cp.style.display='none'}}
 const card=(kind,id,title,desc,right,state,dis)=>`<button class="si ${state||''}" data-k="${kind}" data-id="${id}" ${dis?'disabled':''}><div><b>${title}</b><span>${desc}</span></div><em>${right}</em></button>`;
 function renderShop(){$('#shopCash').textContent='$'+P.cash;let h='';
   h+=`<h3 class="sec">Weapons <small>Equipped ${P.eq.length}/2 · tap an owned weapon to equip or unequip</small></h3>`;
@@ -4319,7 +4385,7 @@ function coopUI(){if($('#coop').hidden)return;const on=!!NET.room,avail=!!NET.ap
     b.textContent=typeof q.nm==='string'&&q.nm.trim()?q.nm.trim().slice(0,14):'Joining…';em.textContent=(q.r==='h'?'Host':'Crew')+(p.sameTab?' · you':'');li.append(b,em);ul.appendChild(li)}
   if(NET.guest)coopMsg(NET.hp?'Waiting for the host to start. You\'ll drop in automatically.':'No host in this room yet. Check the code with your friend.');
   else coopMsg('Share the code. Friends tap Co-op and join with it. Press Start when everyone is in.')}
-function netMenu(){const cb=$('#coopBtn');cb.textContent=NET.room?'Co-op · Room '+NET.code:'Co-op';const sb=$('#startBtn');sb.disabled=!!NET.guest;if(NET.guest)sb.textContent='Waiting for host'}
+function netMenu(){const cb=$('#coopBtn');modeSet(cb,'Co-op',NET.room?'Room '+NET.code:'Play with friends');const sb=$('#startBtn');sb.disabled=!!NET.guest;if(NET.guest)sb.textContent='Waiting for host'}
 function netHud(){if(!NET.guest)return;const nb=$('#nightBtn');nb.disabled=true;if(nb.textContent!=='Waiting for host')nb.textContent='Waiting for host'}
 async function netJoin(code,role){if(!NET.api||NET.busy)return;NET.busy=1;$('#coopMsg').dataset.err='';coopMsg(role==='h'?'Opening a room…':'Joining room '+code+'…');coopUI();
   if(NET.room)await netLeave(1);let r=null;
@@ -4444,9 +4510,9 @@ $('#survBtn').addEventListener('click',()=>{if(SURVMAP)survLeave();else survEnte
 addEventListener('visibilitychange',()=>{if(document.hidden&&S&&S.running&&!S.paused)setPause(true)});
 
 let last=performance.now(),hudT=0;
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;{const bar=$('#bar'),on=!!(S&&S.running);if(bar&&bar.style.visibility!==(on?'':'hidden'))bar.style.visibility=on?'':'hidden'}lzUpdate();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;{const bar=$('#bar'),on=!!(S&&S.running);if(bar&&bar.style.visibility!==(on?'':'hidden')){bar.style.visibility=on?'':'hidden';$('#app').classList.toggle('menuOn',!on)}}lzUpdate();
   if(S&&S.running&&(!S.paused||NET.on)){update(dt);hudT-=dt;if(hudT<=0){ui();hudT=.1}}
-  if(locked&&(ovOpen()||!S||!S.running)){try{document.exitPointerLock()}catch(_){}}edgeTurn(dt);netTick(dt);camUpdate(dt);lights(dt);sync(dt);vmUpdate(dt);audioUpdate(dt);fxUpdate(dt);wpUpdate(dt);craneSync(dt);detailUpdate(dt);renderer.clear();renderer.render(scene,camera);renderer.clearDepth();renderer.render(vScene,vCam);drawJoy();requestAnimationFrame(loop)}
+  if(locked&&(ovOpen()||!S||!S.running)){try{document.exitPointerLock()}catch(_){}}edgeTurn(dt);netTick(dt);camUpdate(dt);lights(dt);sync(dt);vmUpdate(dt);audioUpdate(dt);fxUpdate(dt);wpUpdate(dt);craneSync(dt);detailUpdate(dt);renderer.clear();renderer.render(scene,camera);renderer.clearDepth();if(S&&S.running)renderer.render(vScene,vCam);drawJoy();requestAnimationFrame(loop)}
 
 /* ================= v68: weather and life on the site =================
    Each game day rolls its own weather: clear, cloudy, foggy, rain or a thunderstorm. Rain falls as wind-slanted streaks
