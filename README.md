@@ -1,5 +1,9 @@
 # Graveyard Shift: self-hosted with online co-op
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/asweck/graveyard-shift)
+
+The button creates a free Render web service from `render.yaml` (`npm install`, then `node server.js`).
+
 This folder runs the whole game on your own server. Co-op goes through your server instead of Claude, so anyone who can open your server's address can host or join. They don't need a Claude account.
 
 ## What's inside
