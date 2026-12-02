@@ -265,6 +265,7 @@ details ul{margin-top:10px;font-size:15px}
 #pauseBtn{position:absolute;z-index:5;right:calc(10px + 2*env(safe-area-inset-right));top:calc(44px + 2*env(safe-area-inset-top));width:44px;height:44px;border-radius:10px;background:#000a;color:#fff;font:16px Bungee,sans-serif;border:2px solid #3a3e44}
 .tb.kit{border-color:#2f8a4a}
 @media (orientation:landscape) and (max-height:540px){.shopl{grid-template-columns:1fr 1fr}.menu{width:min(520px,100%)}}
+.card .adsBtn{width:100%;margin-top:10px;min-height:40px;font-size:14px}
 .card .sndBtn,.viewBtn{width:100%;margin-top:10px;min-height:40px;font-size:14px}
 .sensBox{grid-template-columns:1fr!important}@media not all and (any-pointer:coarse){#fireBtn{display:none!important}}@media (pointer:coarse){.sensBox{display:none!important}}.vol{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}.vol label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.vol input{width:100%;accent-color:var(--y);touch-action:auto;min-height:28px}
 #coopBtn{margin-top:10px}
@@ -3716,7 +3717,7 @@ function pMove(dt,sp){const p=S.p;GRID=SOLIDF[p.f];if(CR.on){craneCtl(dt);return
   if(keys.has('a'))mx--;if(keys.has('d'))mx++;if(keys.has('w')||keys.has('arrowup'))my--;if(keys.has('s')||keys.has('arrowdown'))my++;
   if(joy){const dx=joy.x-joy.sx,dy=joy.y-joy.sy,d=Math.hypot(dx,dy);if(d>6){const k=Math.min(d,50)/50;mx=dx/d*k;my=dy/d*k}}
   const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
-  sp*=S.spd*(S.rushT>0?1.6:1)*(S.ch==='boss'?1.1:1)*(p.swingT!==undefined&&p.swingT<.8?.7:1)*(S.jacking?.5:1)*(S.carry?.8:1)*(S.working?.15:1)*(keys.has('shift')&&my<0&&!firing&&!ADS?1.45:1)*(1-ADSK*.4);const a=p.face,vx=Math.cos(a)*-my+-Math.sin(a)*mx,vy=Math.sin(a)*-my+Math.cos(a)*mx,nx=p.x+vx*sp*dt,ny=p.y+vy*sp*dt;if(pFree(nx,p.y))p.x=nx;if(pFree(p.x,ny))p.y=ny;p.moving=m>.1;if(m>.1)p.bob+=dt*sp/14;
+  sp*=S.spd*(S.rushT>0?1.6:1)*(S.ch==='boss'?1.1:1)*(p.swingT!==undefined&&p.swingT<.8?.7:1)*(S.jacking?.5:1)*(S.carry?.8:1)*(S.working?.15:1)*(keys.has('shift')&&my<0&&!firing&&!ADS?1.45:1)*(1-(ADS?ADSK:0)*.4);const a=p.face,vx=Math.cos(a)*-my+-Math.sin(a)*mx,vy=Math.sin(a)*-my+Math.cos(a)*mx,nx=p.x+vx*sp*dt,ny=p.y+vy*sp*dt;if(pFree(nx,p.y))p.x=nx;if(pFree(p.x,ny))p.y=ny;p.moving=m>.1;if(m>.1)p.bob+=dt*sp/14;
   {const r=rampAt(p.f,p.x,p.y);if(r){p.f=r.t>=.5?r.s.f+1:r.s.f;p.fy=r.h}else p.fy=p.f*FH+(p.f?0:gH(p.x,p.y))}}
 function pUpdate(dt){GRID=SOLIDF[S.p.f];FXB=S.p.f*FH;if(S.p.fy===undefined)S.p.fy=S.p.f*FH;
   const p=S.p;p.hurt=Math.max(0,(p.hurt||0)-dt);p.swing=Math.max(0,p.swing-dt);
@@ -3958,7 +3959,9 @@ function tpBlocked(x,y,z,p){const f=p.f||0,inB=tpIn(x,z),pIn=tpIn(X3(p.x),Z3(p.y
   const px=(x+COLS/2)*T,py=(z+ROWS/2)*T;if(!inGrid(px,py))return false;const i=tileIdx(px,py),v=SOLIDF[f][i];if(!v||v===5||v===7||v===9)return false;
   if(v===1&&inB)return y<(f+1)*FH;return y<objTop(i,f)+(f?f*FH:0)+.12}
 function camUpdate(dt){
-  ADSK+=((ADS&&S&&S.running&&S.phase==='night'&&!CR.on&&!S.p.down?1:0)-ADSK)*Math.min(1,dt*12);if(ADSK<.002)ADSK=0;
+  /* v97: aim in automatically while you fire a gun (and for a moment after), unless it's turned off in Settings */
+  if(S&&S.running&&firing&&!/^(hammer|crowbar|saw|jack|torch|pile)$/.test(S.tool))fireAimT=.45;else fireAimT=Math.max(0,fireAimT-dt);
+  ADSK+=((S&&S.running&&S.phase==='night'&&!CR.on&&!S.p.down?(ADS?1:AUTOADS&&fireAimT>0?.75:0):0)-ADSK)*Math.min(1,dt*12);if(ADSK<.002)ADSK=0;
   const portrait=camera.aspect<1,fov=Math.round((portrait?84:62)*(1-ADSK*.38)*10)/10;if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
   camera.rotation.order='YXZ';
   if(!S){const t=performance.now()/9000;camera.position.set(Math.cos(t)*14,7,Math.sin(t)*14);camera.lookAt(0,0,0);return}
@@ -3975,7 +3978,7 @@ function camUpdate(dt){
   /* v77: third person. An over-the-shoulder camera behind your worker that pulls in when a wall, ceiling or the ground is
      in the way, and looks at the point your shots converge on so the crosshair stays true */
   if(VIEW3){const yaw=-p.face-Math.PI/2,pit=p.down>0?-.45:Math.max(-1.1,Math.min(1,p.pitch-(S.kick||0)*.06)),cp=Math.cos(pit),fx=-Math.sin(yaw)*cp,fv=Math.sin(pit),fz=-Math.cos(yaw)*cp,rx=Math.cos(yaw),rz=-Math.sin(yaw);
-    const hy=fy+1.0+(p.down>0?-.5:0),want=TPDIST*(1-ADSK*.45);let sx=x+rx*.45,sy=hy+TPHT,sz=z+rz*.45;if(tpPad(sx,sy,sz,p)){sx=x;sy=hy;sz=z}
+    const hy=fy+1.0+(p.down>0?-.5:0),want=TPDIST*(1-ADSK*.28);const sh=.2+ADSK*.62;let sx=x+rx*sh,sy=hy+TPHT,sz=z+rz*sh;if(tpPad(sx,sy,sz,p)){sx=x;sy=hy;sz=z}
     const march=up=>{let d=want;for(let k=1;k<=16;k++){const t=want*k/16;if(tpPad(sx-fx*t,sy+up-fv*t,sz-fz*t,p)){d=Math.max(.2,t-want/16-.12);break}}return d};
     /* backed against a wall: lift the camera over it and look down rather than diving into your head */
     let d=march(0);{const d2=d<want*.6?march(.6):0;p.tpUp=lerp(p.tpUp||0,d2>d+.3?.6:0,Math.min(1,dt*5));if(p.tpUp>.05){sy+=p.tpUp;d=march(0)}}
@@ -4437,7 +4440,11 @@ document.querySelectorAll('.gfxBtn').forEach(b=>b.addEventListener('click',()=>s
 /* v77: first / third person setting (saved). Tools the third-person worker has no model for borrow the first-person one */
 function viewLabel(){document.querySelectorAll('.viewBtn').forEach(b=>b.textContent='View: '+(VIEW3?'Third person':'First person'))}
 /* v96: third person camera settings (saved): how far back the camera sits and how high above your shoulder it looks down from */
-let TPDIST=1.9,TPHT=.3;try{const d=localStorage.getItem('hh_tpd'),h=localStorage.getItem('hh_tph');if(d!==null&&isFinite(+d))TPDIST=Math.max(1.2,Math.min(4,+d));if(h!==null&&isFinite(+h))TPHT=Math.max(-.2,Math.min(1.5,+h))}catch(_){}
+let TPDIST=1.9,TPHT=.42,AUTOADS=true,fireAimT=0;try{AUTOADS=localStorage.getItem('hh_ads')!=='0'}catch(_){}
+/* v97: Settings button: aim in when firing On/Off */
+function adsLabel(){document.querySelectorAll('.adsBtn').forEach(b=>b.textContent='Aim in when firing: '+(AUTOADS?'On':'Off'))}
+document.querySelectorAll('.viewBtn').forEach(b=>{b.insertAdjacentHTML('afterend','<button class="btn ghost adsBtn" type="button"></button>');b.nextElementSibling.addEventListener('click',()=>{AUTOADS=!AUTOADS;try{localStorage.setItem('hh_ads',AUTOADS?'1':'0')}catch(_){}adsLabel();toast('Aim in when firing: '+(AUTOADS?'On':'Off'))})});adsLabel();
+try{const d=localStorage.getItem('hh_tpd'),h=localStorage.getItem('hh_tph');if(d!==null&&isFinite(+d))TPDIST=Math.max(1.2,Math.min(4,+d));if(h!==null&&isFinite(+h))TPHT=Math.max(-.2,Math.min(1.5,+h))}catch(_){}
 document.querySelectorAll('.sensBox').forEach(b=>b.insertAdjacentHTML('afterend','<div class="vol tpBox"><label>3rd person distance<input type="range" min="120" max="400" step="5" class="tpD"></label><label>3rd person angle<input type="range" min="-20" max="150" step="2" class="tpH"></label></div>'));
 function tpSync(){document.querySelectorAll('.tpD').forEach(i=>{i.value=Math.round(TPDIST*100)});document.querySelectorAll('.tpH').forEach(i=>{i.value=Math.round(TPHT*100)})}
 document.querySelectorAll('.tpD,.tpH').forEach(i=>i.addEventListener('input',()=>{if(i.classList.contains('tpD'))TPDIST=i.value/100;else TPHT=i.value/100;try{localStorage.setItem('hh_tpd',TPDIST);localStorage.setItem('hh_tph',TPHT)}catch(_){}tpSync()}));tpSync();
@@ -4659,7 +4666,7 @@ function edgeTurn(dt){if(locked||!mIn||!S||!S.running||S.paused||CR.on)return;co
   if(mX<ex)tx=-(1-mX/ex);else if(mX>cw-ex)tx=(mX-(cw-ex))/ex;if(mY<ey)ty=-(1-mY/ey);else if(mY>ch-ey)ty=(mY-(ch-ey))/ey;
   if(tx||ty)turn(tx*420*dt,ty*220*dt)}
 const SENS=.0065;
-function turn(dx,dy){if(!S)return;const k=SENS*MSENS*(1-ADSK*.45);S.p.face+=dx*k;S.p.pitch=clamp(S.p.pitch-dy*k*.8,-1.1,.8)}
+function turn(dx,dy){if(!S)return;const k=SENS*MSENS*(1-(ADS?ADSK:0)*.45);S.p.face+=dx*k;S.p.pitch=clamp(S.p.pitch-dy*k*.8,-1.1,.8)}
 function rayGround(sx,sy){ndc.set(sx/cw*2-1,-(sy/ch)*2+1);ray.setFromCamera(ndc,camera);if(!ray.ray.intersectPlane(gPlane,hitP))return -1;const px=(hitP.x+COLS/2)*T,py=(hitP.z+ROWS/2)*T;return inGrid(px,py)?tileIdx(px,py):-1}
 
 function aimTile(){return rayGround(cw/2,ch/2)}
