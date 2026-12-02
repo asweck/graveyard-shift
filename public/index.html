@@ -1056,20 +1056,45 @@ function meshOf(b,mat=VMAT,shadow=true){const grp=new THREE.Group(),m=new THREE.
 /* ================= worker ================= */
 const OR='#ff6a13',SHIRT='#58626c',JEANS='#34507a',SKINP='#d9a77c',GLOVE='#b89a5a',REFL='#d8e05a';
 function playerGeo(L={}){const SH=L.shirt||SHIRT,VE=L.vest||OR,JE=L.pants||JEANS,GL=L.glove||GLOVE,RF=L.refl||REFL,SK=L.skin||SKINP,HAT=L.hat||'#ffc20e',HATD=L.hatD||'#d9a400';
-  const leg=()=>{const g=new GB();g.b(JE,.13,.24,.14,0,-.12,0).b('#4a4f56',.135,.07,.1,.03,-.25,0).b(JE,.12,.2,.12,.01,-.35,0).b('#5a3a1e',.21,.1,.15,.04,-.46,0).b('#4a2f18',.06,.08,.145,.13,-.47,0).b('#141210',.22,.025,.155,.04,-.51,0).b('#c9a060',.005,.05,.1,.071,-.44,0);return g.build()};
-  const armL=()=>{const g=new GB();g.s(VE,.14,.13,.14,0,0,0).b(SH,.1,.2,.1,0,-.1,0).b(SK,.085,.15,.085,0,-.27,0).b(GL,.1,.08,.1,0,-.38,0).b(dk(GL,.8),.1,.03,.105,0,-.33,0);return g.build()};
-  const armR=()=>{const g=new GB();g.s(VE,.14,.13,.14,0,0,0).b(SH,.2,.1,.1,.1,-.02,0).b(SK,.16,.085,.085,.27,-.04,0).b(GL,.08,.1,.1,.38,-.04,0).b(dk(GL,.8),.03,.1,.105,.33,-.04,0);return g.build()};
+  /* v95: a more detailed worker. Work boots with toe caps, treads and laces; jeans with knee pads and cargo pockets; a tool belt with
+     pouches, tape measure and hammer loop; a hi-vis vest with reflective bands front and back (an X across the back), collar and pockets;
+     a shoulder radio; rolled sleeves, forearms and cuffed gloves with knuckles; a neck, ears, hair under the hat, brows, eyes behind
+     safety glasses, a nose and stubble; a hard hat with a full brim, ridges, a sticker and a headlamp */
+  const BT='#5a3a1e',BTD='#3e2812',SO='#141210',KP='#2b2d30';
+  const leg=()=>{const g=new GB();
+    g.b(JE,.14,.26,.145,0,-.12,0).b(dk(JE,.86),.006,.11,.08,.072,-.17,0).b(dk(JE,.8),.07,.09,.012,.0,-.15,.074).b(dk(JE,.8),.07,.09,.012,.0,-.15,-.074)
+     .b(KP,.05,.1,.12,.07,-.27,0).b('#3a3d42',.052,.03,.124,.07,-.235,0).b(JE,.125,.21,.125,.005,-.35,0).b(dk(JE,.85),.13,.035,.13,.005,-.43,0)
+     .b(BT,.2,.12,.15,.035,-.465,0).s(BTD,.09,.08,.14,.12,-.49,0).b(BTD,.06,.06,.15,-.06,-.49,0).b(SO,.23,.03,.16,.04,-.535,0)
+     .b('#0a0a0a',.23,.006,.16,.04,-.552,0);for(let i=0;i<3;i++)g.b('#c9a060',.03,.006,.09,.02+i*.03,-.405+i*-.005,0,0,0,-.35);
+    g.b(dk(BT,.8),.004,.08,.13,-.067,-.45,0);return g.build()};
+  const armL=()=>{const g=new GB();g.s(SH,.15,.14,.15,0,0,0).b(SH,.11,.17,.11,0,-.09,0).b(dk(SH,.82),.12,.045,.12,0,-.18,0).b(SK,.088,.14,.088,0,-.27,0)
+    .b(dk(GL,.75),.105,.05,.105,0,-.335,0).b(GL,.1,.075,.1,0,-.385,0).b(dk(GL,.85),.03,.05,.1,.045,-.4,0).b(GL,.035,.045,.03,.0,-.37,.06);return g.build()};
+  const armR=()=>{const g=new GB();g.s(SH,.15,.14,.15,0,0,0).b(SH,.18,.11,.11,.09,-.02,0).b(dk(SH,.82),.045,.12,.12,.18,-.02,0).b(SK,.15,.088,.088,.27,-.03,0)
+    .b(dk(GL,.75),.05,.105,.105,.335,-.035,0).b(GL,.075,.1,.1,.385,-.04,0).b(dk(GL,.85),.05,.03,.1,.4,.005,0).b(GL,.045,.035,.03,.37,-.04,.06);return g.build()};
   const g=new GB();
-  g.b(JE,.22,.12,.32,0,.46,0).b('#2a2018',.24,.05,.34,0,.51,0).b('#c9b26a',.01,.04,.06,.122,.51,0)
-   .b('#7a5530',.1,.13,.08,0,.45,.2).b('#5a3d22',.1,.02,.085,0,.52,.2).b('#5a5f66',.03,.16,.03,.02,.42,-.19).b('#8a5a2a',.03,.08,.03,.02,.54,-.19)
-   .b(SH,.24,.36,.36,0,.71,0).b(VE,.26,.34,.38,0,.7,0).b(SH,.006,.3,.07,.131,.7,0).b('#d0d0d0',.006,.3,.012,.133,.7,0)
-   .B(RF,.265,.035,.386,0,.62,0).B(RF,.265,.035,.386,0,.78,0).B(RF,.006,.34,.035,.133,.7,.1).B(RF,.006,.34,.035,.133,.7,-.1)
-   .b('#2a2a2a',.02,.05,.07,.134,.82,.11).b('#e8e8e8',.004,.03,.05,.145,.82,.11)
-   .c(dk(SK,.85),.09,.08,.09,0,.9,0);if(L.body)L.body(g);g
-   .at(0,1.02,0,0,0,0,g=>{g.s(SK,.24,.26,.23,0,0,0).b('#5a3d2a',.13,.09,.2,.05,-.07,0).b(dk(SK,.9),.05,.05,.04,.125,-.01,0)
-     .b('#1a1a1a',.01,.025,.035,.118,.025,.05).b('#1a1a1a',.01,.025,.035,.118,.025,-.05).b('#3a4a55',.02,.05,.18,.122,.025,0).b('#222',.12,.01,.01,.06,.04,.095).b('#222',.12,.01,.01,.06,.04,-.095)
-     .s(SK,.04,.07,.04,0,0,.12).s(SK,.04,.07,.04,0,0,-.12)
-     .h(HAT,.31,.28,.29,0,.06,0).c(HAT,.37,.02,.32,.03,.065,0).b(HATD,.27,.035,.035,0,.19,0).b(HATD,.2,.025,.025,0,.17,.07).b(HATD,.2,.025,.025,0,.17,-.07)
+  /* hips, belt and tool belt */
+  g.b(JE,.22,.14,.32,0,.46,0).b('#2a2018',.245,.05,.345,0,.515,0).b('#c9b26a',.012,.04,.06,.123,.515,0).b('#8a8f96',.004,.025,.035,.13,.515,0)
+   .b('#7a5530',.11,.14,.075,.015,.445,-.2).b('#5a3d22',.115,.03,.08,.015,.51,-.2).b('#ffc20e',.05,.05,.03,.06,.47,-.24).b('#222',.02,.02,.031,.06,.47,-.255)
+   .b('#7a5530',.09,.12,.07,.0,.45,.2).b('#5a3d22',.095,.025,.075,0,.505,.2).b('#c43a2a',.02,.07,.02,.03,.53,.2).b('#5a5f66',.02,.05,.02,-.02,.53,.21)
+   .b('#5a5f66',.03,.16,.03,.02,.42,-.235).b('#8a5a2a',.03,.08,.03,.02,.54,-.235).b('#7a5530',.08,.08,.06,-.12,.46,.08)
+  /* torso: tapered shirt under an open hi-vis vest */
+   .b(SH,.22,.18,.31,0,.62,0).b(SH,.25,.2,.37,0,.78,0).b(SH,.2,.035,.25,0,.885,0)
+   .b(VE,.265,.33,.385,0,.71,0).b(dk(VE,.88),.27,.03,.39,0,.875,0).b(SH,.006,.3,.07,.134,.71,0).b('#d0d0d0',.006,.3,.012,.136,.71,0)
+   .B(RF,.27,.035,.39,0,.62,0).B(RF,.27,.035,.39,0,.78,0).B(RF,.006,.34,.035,.136,.71,.1).B(RF,.006,.34,.035,.136,.71,-.1)
+   .B(RF,.006,.4,.04,-.136,.71,0,.78,0,0).B(RF,.006,.4,.04,-.136,.71,0,-.78,0,0)
+   .b('#1a1a1a',.004,.05,.2,-.137,.85,0).b('#ffc20e',.005,.02,.14,-.138,.85,0)
+   .b(dk(VE,.8),.008,.07,.07,.135,.66,.12).b(dk(VE,.8),.008,.07,.07,.135,.66,-.12)
+   .b('#2a2a2a',.02,.05,.07,.137,.82,.11).b('#e8e8e8',.004,.03,.05,.148,.82,.11)
+   .b('#2a2a2a',.05,.08,.035,.1,.86,-.15).b('#c43a2a',.052,.012,.037,.1,.89,-.15).rod('#111',.008,.1,.9,-.16,.1,1.0,-.16)
+   .c(dk(SK,.85),.1,.09,.1,0,.91,0);if(L.body)L.body(g);g
+   .at(0,1.02,0,0,0,0,g=>{g.s(SK,.24,.26,.23,0,0,0).b('#5a3d2a',.13,.09,.2,.05,-.07,0).b('#4a3020',.12,.1,.22,-.06,-.01,0).b('#4a3020',.06,.07,.03,.02,-.01,.11).b('#4a3020',.06,.07,.03,.02,-.01,-.11)
+     .b(dk(SK,.9),.05,.05,.04,.125,-.01,0).b('#7a3a30',.006,.012,.06,.118,-.055,0)
+     .b('#3a2a1a',.012,.012,.05,.117,.065,.05).b('#3a2a1a',.012,.012,.05,.117,.065,-.05)
+     .b('#1a1a1a',.01,.025,.035,.118,.025,.05).b('#1a1a1a',.01,.025,.035,.118,.025,-.05).b('#3a4a55',.02,.05,.18,.122,.025,0).b('#9ed8ff',.004,.03,.07,.133,.03,.045).b('#9ed8ff',.004,.03,.07,.133,.03,-.045)
+     .b('#222',.12,.01,.01,.06,.04,.095).b('#222',.12,.01,.01,.06,.04,-.095)
+     .s(SK,.04,.07,.04,0,0,.12).s(SK,.04,.07,.04,0,0,-.12).s(dk(SK,.85),.02,.035,.01,0,0,.14).s(dk(SK,.85),.02,.035,.01,0,0,-.14)
+     .h(HAT,.31,.28,.29,0,.06,0).c(HAT,.38,.02,.33,.03,.062,0).b(HAT,.08,.016,.2,.18,.064,0).b(HATD,.27,.035,.035,0,.19,0).b(HATD,.2,.025,.025,0,.17,.07).b(HATD,.2,.025,.025,0,.17,-.07)
+     .b('#c43a2a',.06,.04,.004,-.02,.13,.142).b('#ffffff',.04,.012,.005,-.02,.13,.143).b(dk(HAT,.8),.04,.03,.04,-.15,.09,0)
      .b('#222',.045,.055,.08,.15,.11,0).B('#fffbe0',.008,.035,.05,.174,.11,0).b('#333',.005,.02,.3,.13,.1,0);if(L.head)L.head(g)});
   const nail=new GB(),TL='#2a8f8a',TD='#1f6b67',BK='#1c1c1c',MT='#9aa1a8';
   nail.b(TL,.26,.11,.08,.07,.04,0).b(TD,.27,.025,.082,.07,.1,0).b(TD,.12,.12,.085,-.05,.035,0).c(BK,.05,.05,.05,.21,.04,0,0,0,Math.PI/2)
@@ -1783,6 +1808,8 @@ const pMat=grime(VMAT.clone(),{scale:9,amt:.22,ao:false,bump:0});rig(PG.body,pBo
 const pLegs=[rig(PG.leg,pBody,0,.5,-.09,pMat),rig(PG.leg,pBody,0,.5,.09,pMat)];
 const lArm=rig(PG.armL,pBody,0,.84,-.22,pMat),rArm=rig(PG.armR,pBody,0,.84,.22,pMat);
 const hand=new THREE.Group();hand.position.set(.38,-.04,0);rArm.add(hand);
+/* v95: third person fill light: a soft warm light just behind and above your worker so you can read them at night */
+const tpFill=new THREE.PointLight(0xffe2c0,0,4.5,2);scene.add(tpFill);
 const TOOLS3={nail:rig(PG.nail,hand,0,0,0,pMat),hammer:rig(PG.hammer,hand,0,0,0,pMat),saw:rig(PG.saw,hand,0,0,0,pMat)};
 const bladeSaw=TOOLS3.saw;
 /* first-person viewmodel: gloved right hand + current tool, drawn in its own pass so it never clips into walls */
@@ -3948,7 +3975,7 @@ function camUpdate(dt){
   /* v77: third person. An over-the-shoulder camera behind your worker that pulls in when a wall, ceiling or the ground is
      in the way, and looks at the point your shots converge on so the crosshair stays true */
   if(VIEW3){const yaw=-p.face-Math.PI/2,pit=p.down>0?-.45:Math.max(-1.1,Math.min(1,p.pitch-(S.kick||0)*.06)),cp=Math.cos(pit),fx=-Math.sin(yaw)*cp,fv=Math.sin(pit),fz=-Math.cos(yaw)*cp,rx=Math.cos(yaw),rz=-Math.sin(yaw);
-    const hy=fy+1.0+(p.down>0?-.5:0),want=1.9*(1-ADSK*.45);let sx=x+rx*.42,sy=hy+.16,sz=z+rz*.42;if(tpPad(sx,sy,sz,p)){sx=x;sy=hy;sz=z}
+    const hy=fy+1.0+(p.down>0?-.5:0),want=1.9*(1-ADSK*.45);let sx=x+rx*.6,sy=hy+.22,sz=z+rz*.6;if(tpPad(sx,sy,sz,p)){sx=x;sy=hy;sz=z}
     const march=up=>{let d=want;for(let k=1;k<=16;k++){const t=want*k/16;if(tpPad(sx-fx*t,sy+up-fv*t,sz-fz*t,p)){d=Math.max(.2,t-want/16-.12);break}}return d};
     /* backed against a wall: lift the camera over it and look down rather than diving into your head */
     let d=march(0);{const d2=d<want*.6?march(.6):0;p.tpUp=lerp(p.tpUp||0,d2>d+.3?.6:0,Math.min(1,dt*5));if(p.tpUp>.05){sy+=p.tpUp;d=march(0)}}
@@ -4031,7 +4058,7 @@ function sync(dt){
       if(z.hp<z.max||ZT[z.t].big)setBar(g.position.x,g.position.y+(ZT[z.t].h?ZT[z.t].h+.3:1.5*g.scale.x),g.position.z,.6*g.scale.x,z.hp/z.max,'#ff5a4f')}
     for(const[z,g]of zMesh)if(!lz.has(z)){zMesh.delete(z);if(ZT[z.t].boom){scene.remove(g);g.userData.mats.forEach(m=>m.dispose())}else{if(z.gib&&S)gibZ(g,z);dying.push({g,t:0})}}
     dogSync(dt);jobsSync(dt);
-    netSync(dt);const p=S.p;P3.visible=VIEW3&&(CR.on||TPD>.5);P3.position.set(X3(p.x),p.fy===undefined?p.f*FH:p.fy,Z3(p.y));P3.rotation.y=-p.face;
+    netSync(dt);const p=S.p;P3.visible=VIEW3&&(CR.on||TPD>.5);{const on=P3.visible&&!CR.on;tpFill.intensity=on?.35+1.1*(S.dark||0):0;if(on)tpFill.position.set(X3(p.x)-Math.cos(p.face)*1.1,(p.fy===undefined?p.f*FH:p.fy)+1.9,Z3(p.y)-Math.sin(p.face)*1.1)}P3.position.set(X3(p.x),p.fy===undefined?p.f*FH:p.fy,Z3(p.y));P3.rotation.y=-p.face;
     const moved=Math.hypot(p.x-p.lx,p.y-p.ly)/Math.max(dt,1e-3);
     /* v78: legs that grip the ground. The stride phase advances with your real speed (foot speed in stance = ground speed, so
        feet don't skate), stride length grows with speed, running backwards plays the cycle in reverse, and strafing turns
@@ -4040,7 +4067,7 @@ function sync(dt){
       p.aF=lerp(p.aF||0,fw,Math.min(1,dt*12));p.aS=lerp(p.aS||0,sd,Math.min(1,dt*12))}
     p.lx=p.x;p.ly=p.y;
     if(p.down>0){pBody.rotation.z=lerp(pBody.rotation.z,1.45,.2);pBody.position.y=0}
-    else{pBody.rotation.z=lerp(pBody.rotation.z,0,.3);
+    else{pBody.rotation.z=lerp(pBody.rotation.z,-(p.leanF||0),.3);
       const F=p.aF,Sd=p.aS,v=Math.hypot(F,Sd),go=Math.min(1,Math.max(0,(v-.15)/.4)),lat=v>.05?Math.abs(Sd)/(Math.abs(F)+Math.abs(Sd)):0;
       p.lat=lerp(p.lat||0,lat>.6?1:lat<.4?0:p.lat||0,Math.min(1,dt*8));const L=.5,A=Math.min(.75,.28+v*.09),dir=p.lat>.5?1:F<0?-1:1;
       p.legPh=((p.legPh||0)+dir*v/(L*A)*dt)%(Math.PI*4);const ph=p.legPh,k=p.lat,sg=Sd>=0?1:-1;
@@ -4051,9 +4078,13 @@ function sync(dt){
       for(const i of[0,1])lx[i]=-sg*A*.8*Math.sin(ph+Math.PI*i)*go;lz[trail]=.55*cross*go;lz[lead]=-.15*cross*go;
       pLegs[0].rotation.z=lerp(fz0,lz[0],k);pLegs[1].rotation.z=lerp(fz1,lz[1],k);pLegs[0].rotation.x=lx[0]*k;pLegs[1].rotation.x=lx[1]*k;
       pBody.rotation.y=-sg*.38*cross*go*k;
-      lArm.rotation.z=lerp(-fz0*.7,0,k);lArm.rotation.x=.45*go*k;
+      /* v95: arms. Running, both arms swing against the legs; with a gun at night the right arm aims where you look and the left hand
+         comes up under the barrel, both kicking up with recoil; the body leans into the run */
+      const gun=S.phase==='night'&&!CR.on&&!/^(hammer|crowbar|saw|jack|torch|pile)$/.test(S.tool),ap=Math.max(-.7,Math.min(.7,p.pitch||0)),rc=Math.min(1,(p.recoil||0)*.4);
+      p.aimK=lerp(p.aimK||0,gun?1:0,Math.min(1,dt*10));const ak=p.aimK;p.leanF=lerp(p.leanF||0,(F>0?.09:-.05)*go*(1-k)*(1-ak*.5),Math.min(1,dt*6));
+      lArm.rotation.z=lerp(lerp(-fz0*.8,0,k),1.2+ap-rc*.2,ak);lArm.rotation.x=lerp(.45*go*k,.05,ak);lArm.rotation.y=-.5*ak;
       pBody.position.y=go?Math.abs(Math.sin(ph))*Math.min(.05,.015+v*.008):Math.sin(S.time*2)*.008;
-      rArm.rotation.z=S.phase==='night'&&!/^(hammer|crowbar|saw|jack)$/.test(S.tool)?.05:-.25+lerp(fz0*.5,0,k);rArm.rotation.x=-.3*go*k}
+      rArm.rotation.z=lerp(S.phase==='night'?-.25:-.9+lerp(fz0*.8,0,k),ap+rc*.35,ak);rArm.rotation.x=-.3*go*k*(1-ak);rArm.rotation.y=.16*ak;hand.position.x=.38-rc*.05}
     for(const k in TOOLS3)TOOLS3[k].visible=S.tool===k;if(VIEW3)tpTool(S.tool);
     TOOLS3.hammer.rotation.z=p.swing>0?.9-(1-p.swing/.25)*2.6:.35;
     bladeSaw.position.y=S.tool==='saw'&&S.fuel>0&&S.phase==='night'?Math.sin(S.time*90)*.01:0;
