@@ -41,6 +41,13 @@ html,body{background:#1d1f22}
 #room:empty{display:none}
 #jobs{position:absolute;left:10px;top:44px;width:min(220px,46vw);background:#000c;border-radius:8px;border-left:4px solid #ff6a13;padding:7px 9px 8px;pointer-events:none;z-index:2;color:#fff;font:600 13px/1.25 'Barlow Condensed',sans-serif}
 #jobs:empty{display:none}
+.zwp{position:absolute;left:0;top:0;pointer-events:none;z-index:2;display:flex;flex-direction:column;align-items:center;transition:opacity .2s}
+.zwp i{display:block;width:26px;height:26px;line-height:24px;border-radius:50%;background:#000c;border:2px solid #ff3b30;color:#ff3b30;font-style:normal;text-align:center;font-size:15px;box-shadow:0 0 10px #ff3b3088}
+.zwp b{font:600 12px 'Barlow Condensed',sans-serif;color:#ff8a80;background:#000a;padding:0 5px;border-radius:4px;margin-top:2px}
+.zwp u{position:absolute;left:50%;top:13px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:9px solid #ff3b30;text-decoration:none;display:none}
+#mk{position:absolute;left:50%;top:28%;transform:translate(-50%,-50%);font:clamp(22px,5vh,34px) Bungee,sans-serif;color:#ffc20e;text-shadow:0 3px 0 #000,0 0 14px #ff6a13;pointer-events:none;z-index:3;opacity:0;white-space:nowrap}
+#mk.go{animation:mkpop 1.1s ease-out}
+@keyframes mkpop{0%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(.95)}}
 #shopList .chimg{float:left;width:46px;height:58px;margin:-2px 9px 0 -2px;border-radius:7px;background:radial-gradient(circle at 50% 35%,#4a4438,#1c1a16)}
 #pMis{margin:4px 0 12px;text-align:left;font:600 14px/1.3 'Barlow Condensed',sans-serif}#pMis b{display:block;font:12px Bungee,sans-serif;color:#ff6a13;margin-bottom:4px}
 #pMis .pm{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-top:1px solid #fff2}#pMis .pm em{font-style:normal;opacity:.8;white-space:nowrap}#pMis .pm.d span{color:#7dff6a}
@@ -197,6 +204,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   #app:has(#fireBtn[hidden]) .acts{bottom:calc(16px + 2*env(safe-area-inset-bottom))}
   #fireBtn{width:100px;height:100px;right:calc(14px + 2*env(safe-area-inset-right));bottom:calc(10px + 2*env(safe-area-inset-bottom));font-size:17px}
   #room{top:calc(40px + 2*env(safe-area-inset-top));left:calc(10px + 2*env(safe-area-inset-left))}
+  #jobs{top:calc(74px + 2*env(safe-area-inset-top));left:calc(10px + 2*env(safe-area-inset-left))}
   #toast{bottom:14px}
   #banner{top:30%}
   #banner b{font-size:clamp(30px,8vh,48px)}
@@ -282,6 +290,7 @@ details ul{margin-top:10px;font-size:15px}
     <div id="pops"></div>
     <div id="room"></div>
     <div id="jobs"></div>
+    <div id="mk"></div>
     <div id="wps"></div>
     <div id="wh"></div>
     <button id="pauseBtn" aria-label="Pause" hidden>II</button>
@@ -701,15 +710,15 @@ const ZT={
 /* v79: BOSS MODE. One boss, one fight. Each boss is a giant version of a big zombie with its own moves, three phases
    (it gets faster and meaner at 2/3 and 1/3 health) and telegraphed attacks you can dodge */
 const BOSS={
-  foreman:{base:'boss',name:'Big Boss Brannigan',title:'The Foreman',hp:4200,r:30,sp:30,dmg:45,cd:3,pay:900,ab:['pound','volley','charge'],
+  foreman:{base:'boss',name:'Big Boss Brannigan',title:'The Foreman',hp:3000,r:30,sp:30,dmg:45,cd:3,pay:900,ab:['pound','volley','charge'],
     desc:'Ground Pound shockwaves, rebar volleys and a bull charge',tip:'Red circle under him = Ground Pound. Get out of it!'},
-  demo:{base:'wrecker',name:'Demo Dan',title:'The Wrecking Crew',hp:5200,r:28,sp:26,dmg:24,cd:3.2,pay:1000,ab:['barrage','charge','pound'],
+  demo:{base:'wrecker',name:'Demo Dan',title:'The Wrecking Crew',hp:3600,r:28,sp:26,dmg:24,cd:3.2,pay:1000,ab:['barrage','charge','pound'],
     desc:'Wrecking ball, rubble barrages from the sky and a bulldozer charge',tip:'Rubble lands where the red circles are. Keep moving.'},
-  saw:{base:'sawman',name:'Sawbones',title:'The Butcher of Lot 9',hp:3800,r:25,sp:36,dmg:28,cd:2.7,pay:950,ab:['blade','spin','charge'],
+  saw:{base:'sawman',name:'Sawbones',title:'The Butcher of Lot 9',hp:2700,r:25,sp:36,dmg:28,cd:2.7,pay:950,ab:['blade','spin','charge'],
     desc:'Boomerang saw blades, a spinning blade storm and lunges',tip:'His thrown blades come back to him. Watch both ways.'},
-  inferno:{base:'torch',name:'Inferno',title:'The Hot-Work Horror',hp:4000,r:25,sp:28,dmg:16,cd:3,pay:950,ab:['canister','firering','pound'],trail:1,
+  inferno:{base:'torch',name:'Inferno',title:'The Hot-Work Horror',hp:2800,r:25,sp:28,dmg:16,cd:3,pay:950,ab:['canister','firering','pound'],trail:1,
     desc:'Flamethrower, exploding gas cans, rings of fire, and a burning trail',tip:'Burning ground hurts. Stay off the flames.'},
-  rivet:{base:'nailer',name:'Rivet King',title:'The Nail Storm',hp:3900,r:26,sp:27,dmg:18,cd:2.8,pay:1000,ab:['nova','rain','spiral','volley'],
+  rivet:{base:'nailer',name:'Rivet King',title:'The Nail Storm',hp:2800,r:26,sp:27,dmg:18,cd:2.8,pay:1000,ab:['nova','rain','spiral','volley'],
     desc:'Nail novas, spiral streams and rivet rain',tip:'Find the gaps in his nail rings and slip through.'}};
 for(const k in BOSS){const B=BOSS[k];B.t='b_'+k;ZT[B.t]=Object.assign({},ZT[B.base],{hp:B.hp,r:B.r,sp:B.sp,dmg:B.dmg,scrap:80,big:1,bossK:k,base:B.base})}
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -2497,7 +2506,29 @@ function shotBlocked(s,sh,dt){const ti=tileIdx(s.x,s.y),f=s.f||0;
   const top=objTop(ti,f);if(top<0)return false;
   if(!f&&SOLID[ti]===6&&FR[ti]===2)return sh<.75||sh>1.55;
   return (s.ab?s.h+s.g0:s.h)<top}
-function aimPitch(t){const p=S.p,base=p.pitch;if(!t)return base;const d=Math.hypot(t.x-p.x,t.y-p.y)/T,need=Math.atan2(zH(t)*.6+gH(t.x,t.y)*(t.f?0:1)-SHOT_H-(p.f?0:gH(p.x,p.y)),Math.max(.3,d));return Math.abs(need-base)<.16?need:base}
+/* v83: shots test their whole path each frame, so fast shots at low frame rates can't skip through a zombie */
+function segD(px,py,ax,ay,bx,by){const vx=bx-ax,vy=by-ay,l=vx*vx+vy*vy;let t=l?((px-ax)*vx+(py-ay)*vy)/l:0;t=t<0?0:t>1?1:t;return Math.hypot(ax+vx*t-px,ay+vy*t-py)}
+/* v83: when only a few zombies are left, red markers show where they are (on screen, or pinned to the edge with an arrow) */
+const lzEls=[];
+function lzUpdate(){const on=S&&S.running&&!S.paused&&S.phase==='night'&&!S.bossK&&!S.queue.length;let live=on?S.zs.filter(z=>!z.dead&&!(z.rise>0)):[];if(live.length>3)live=[];
+  while(lzEls.length<live.length){const e=document.createElement('div');e.className='zwp';e.innerHTML='<u></u><i>☠</i><b></b>';$('#app').appendChild(e);lzEls.push(e)}
+  lzEls.forEach((el,n)=>{const z=live[n];if(!z){if(el.style.opacity!=='0')el.style.opacity='0';return}
+    camera.updateMatrixWorld();tmpV.set(X3(z.x),(z.f?z.f*FH:gH(z.x,z.y))+zH(z)+.5,Z3(z.y)).project(camera);let x=tmpV.x,y=tmpV.y;const behind=tmpV.z>1;
+    if(behind){x=-x;y=-y;if(Math.abs(x)<.05&&Math.abs(y)<.05)y=-1}
+    const edge=behind||Math.abs(x)>.86||Math.abs(y)>.78;if(edge){const k=Math.min(.86/Math.max(1e-3,Math.abs(x)),.78/Math.max(1e-3,Math.abs(y)));x*=k;y*=k}
+    const W=innerWidth,H=innerHeight,sx=(x*.5+.5)*W,sy=(-y*.5+.5)*H,d=Math.hypot(z.x-S.p.x,z.y-S.p.y)/T;
+    el.style.opacity='1';el.style.transform=`translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translate(-50%,-50%) scale(${edge?.85:1})`;
+    const ar=el.children[0];if(edge){ar.style.display='block';ar.style.transform=`translate(-50%,-50%) rotate(${Math.atan2(x,y).toFixed(3)}rad) translate(0,-26px)`}else ar.style.display='none';
+    const t=Math.round(d)+' m';if(el.children[2].textContent!==t)el.children[2].textContent=t})}
+/* v83: quick kills chain into DOUBLE / TRIPLE / QUAD KILL and RAMPAGE call-outs (Survival pays $15 for each extra kill in the chain) */
+function mkShow(n){const el=$('#mk');if(!el)return;el.textContent=n===2?'DOUBLE KILL':n===3?'TRIPLE KILL':n===4?'QUAD KILL':'RAMPAGE ×'+n;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');sfx('bonus');if(S.surv)S.surv.cash+=15}
+/* v83: a zombie that makes no headway toward anyone for 25 s while far away (wedged behind something) digs back up nearer the action,
+   so a night can never stall on one lost zombie */
+function unstick(dt){const ps=players().filter(q=>!q.down);if(!ps.length)return;
+  for(const z of S.zs){if(z.dead||z.rise>0||ZT[z.t].bossK)continue;let d=1e9;for(const q of ps)d=Math.min(d,Math.hypot(q.x-z.x,q.y-z.y));
+    if(z.best===undefined||d<z.best-T*.75){z.best=d;z.stuckT=0;continue}z.stuckT=(z.stuckT||0)+dt;
+    if(z.stuckT>25&&d>5*T&&!z.f){const e=S.surv?survDig():digSpot();z.x=tcx(e)+(Math.random()-.5)*12;z.y=tcy(e)+(Math.random()-.5)*12;z.ex=z.x;z.ey=z.y;z.rise=RISE*.6;z.best=undefined;z.stuckT=0;digFx(z.x,z.y,ZT[z.t].big)}}}
+function aimPitch(t){const p=S.p,base=p.pitch;if(!t)return base;const d=Math.hypot(t.x-p.x,t.y-p.y)/T,need=Math.atan2(zH(t)*.6+gH(t.x,t.y)*(t.f?0:1)-SHOT_H-(p.f?0:gH(p.x,p.y)),Math.max(.3,d));return Math.abs(need-base)<(d<2.5?.9:.16)?need:base}
 function fire(x,y,z,dmg,h=.75){return fireA(x,y,Math.atan2(z.y-y,z.x-x),dmg,h)}
 const adiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return Math.abs(d)};
 function inFront(x,y,a,r,cone){const out=[];for(const z of S.zs){if(z.dead||z.f!==S.p.f||!inGrid(z.x,z.y))continue;const d=Math.hypot(z.x-x,z.y-y);if(d<r+ZT[z.t].r&&(d<14||adiff(Math.atan2(z.y-y,z.x-x),a)<cone)&&los(x,y,z.x,z.y))out.push([z,d])}return out.sort((p,q)=>p[1]-q[1]).map(p=>p[0])}
@@ -2620,7 +2651,7 @@ function misEvent(ev,e={}){if(!S||!S.mis)return;for(const m of S.mis){if(m.done)
   const was=m.prog;m.prog=q.best?Math.max(m.prog,e.c|0):m.prog+1;if(m.prog===was)continue;
   if(m.prog>=m.n){m.prog=m.n;m.done=1;if(S.ch==='boss'&&!m.bossed){m.bossed=1;m.r=Math.round(m.r*1.25/5)*5}P.cash+=m.r;S.misPaid+=m.r;saveP();sfx('bonus');toast('Mission complete: '+m.text+'  +$'+m.r);pop(S.p.x,S.p.y,'MISSION +$'+m.r,'#7dff6a')}
   else if(m.n>=4&&was<m.n/2&&m.prog>=m.n/2)toast('Mission: '+m.text+' · '+m.prog+'/'+m.n)}}
-function misKill(z){misEvent('kill',{z,src:KSRC});S.kt=(S.kt||[]).filter(t=>S.time-t<3);S.kt.push(S.time);misEvent('streak',{c:S.kt.length})}
+function misKill(z){{const t=S.time;S.mk=(S.mkL!==undefined&&t-S.mkL<1.3)?S.mk+1:1;S.mkL=t;if(S.mk>=2)mkShow(S.mk)}misEvent('kill',{z,src:KSRC});S.kt=(S.kt||[]).filter(t=>S.time-t<3);S.kt.push(S.time);misEvent('streak',{c:S.kt.length})}
 function misHTML(){if(!S||!S.mis||!S.mis.length)return'';return'<h4 style="margin-top:7px">Missions</h4>'+S.mis.map(m=>`<div class="job ${m.done?'done':''}"><b>${m.text}</b><em>${m.done?'Done':MDEF(m.id).dawn?'at dawn':m.prog+'/'+m.n} · $${m.r}</em></div>`).join('')}
 function setupJobs(){
   builtGroup.clear();jobMeshes=[];
@@ -3270,6 +3301,8 @@ function wpUpdate(dt){nailWp();const show=S&&S.running&&!S.paused&&(S.phase==='d
   const col=JCOL[main.k];chevs.forEach((m,i)=>{const seg=path[i+1];if(!seg){m.visible=false;return}const a=seg[0],b2=seg[1],ax=tcx(a),ay=tcy(a);
     m.visible=true;m.position.set(X3(ax),.05,Z3(ay));m.rotation.y=Math.atan2(-(tcx(b2)-ax),-(tcy(b2)-ay));m.material.color.set(col);
     const w=.5+.5*Math.sin(T0*7-i*.9);m.material.opacity=(.3+.6*w)*Math.min(1,(i+1)/2)*(i>9?(12-i)/3:1)})}
+/* v83: on short phone screens the missions live in the pause menu only, so the job list doesn't cover the view */
+const SHORTSCR=matchMedia('(max-height:540px)');
 function jobsUI(){const el=$('#jobs'),wh=$('#wh');
   if(!S||!S.running||(S.phase!=='day'&&S.phase!=='night')||!S.jobs||!S.jobs.length||(S.phase==='night'&&S.jobs.every(j=>j.done))){if(el.innerHTML)el.innerHTML='';if(!CR.on)wh.textContent='';return}
   const p=S.p,nt=S.phase==='night';let h=nt?'<h4>Night shift · $'+jobPay()*NIGHT_PAY+' each</h4>':'<h4>Today\'s jobs · $'+jobPay()+' each</h4>';
@@ -3279,7 +3312,7 @@ function jobsUI(){const el=$('#jobs'),wh=$('#wh');
     if(!j.done&&j.t>0)h+=`<div class="bar"><span style="width:${Math.min(100,j.t/need*100).toFixed(0)}%"></span></div>`}
   if(S.jobsDone===S.jobs.length)h+='<div class="job done"><b>Crew bonus paid</b><em>+$40</em></div>';else h+='<div class="job tip">No hits +25% · no misses +15%</div>';
   /* v34.1: the job list only shows by day; at night the markers, arrows and WORK button are enough */
-  if(nt){if(el.innerHTML)el.innerHTML=''}else{h+=misHTML();if(el.innerHTML!==h)el.innerHTML=h}
+  if(nt){if(el.innerHTML)el.innerHTML=''}else{if(!SHORTSCR.matches)h+=misHTML();if(el.innerHTML!==h)el.innerHTML=h}
   const j=S.nearJob;let msg='';
   if(j){const D=JOBS[j.k],v=j.stage===0?D.verb:(j.k==='haul'?D.verb2:D.verb),key=matchMedia('(pointer:coarse)').matches?'WORK':'E';const need=j.stage===0?D.need:(j.k==='haul'?D.need2:D.need),pc=Math.min(99,Math.round(j.t/need*100));msg=S.jobHurt>0?'Knocked off the job!':j.mg&&j.mg.stage===j.stage&&!j.mg.sus?'':'Press '+key+' to '+v+(j.t>0?' ('+pc+'% done)':'')}
   else if(S.carry)msg='Carrying lumber · follow the arrow';
@@ -3514,8 +3547,13 @@ function update(dt){KSRC='';craneUpdate(dt);nailsUpdate(dt);abUpdate(dt);
     S.spawnT-=dt;if(S.queue.length&&S.spawnT<=0&&(!S.surv||S.zs.length<survCap(S.night))){spawn(S.queue.pop());S.spawnT=S.spawnGap*(.6+Math.random()*.8)}
     pUpdate(dt);jobsUpdate(dt);
     if(NET.guest)netMirror(dt);else for(const z of S.zs)if(!z.dead)zUpdate(z,dt);
+    if(!NET.guest)unstick(dt);
     KSRC='pet';dogUpdate(dt);KSRC='';
-    const zs=NET.guest?[]:S.zs;for(let i=0;i<zs.length;i++)for(let j=i+1;j<zs.length;j++){const a=zs[i],b=zs[j];if(a.f!==b.f)continue;GRID=SOLIDF[a.f||0];const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),mn=ZT[a.t].r+ZT[b.t].r;
+    const zs=NET.guest?[]:S.zs;
+    /* v83: zombies can crowd you but never stand inside you (shots start at your gun, so a zombie inside you could not be hit) */
+    for(const z of zs){if(z.dead||z.rise>0)continue;for(const q of players()){if(q.down||(q.f||0)!==(z.f||0))continue;const dx=z.x-q.x,dy=z.y-q.y,d=Math.hypot(dx,dy),mn=(ZT[z.t].r+(q.r||12))*.9;
+      if(d<mn){const a=d>.01?Math.atan2(dy,dx):Math.random()*7,nx=q.x+Math.cos(a)*mn,ny=q.y+Math.sin(a)*mn;GRID=SOLIDF[z.f||0];const k=tileIdx(nx,ny);if(inGrid(nx,ny)&&!blocks(k)&&!GRID[k]){z.x=nx;z.y=ny}}}}
+    for(let i=0;i<zs.length;i++)for(let j=i+1;j<zs.length;j++){const a=zs[i],b=zs[j];if(a.f!==b.f)continue;GRID=SOLIDF[a.f||0];const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),mn=ZT[a.t].r+ZT[b.t].r;
       if(d<mn&&d>.01){const pu=(mn-d)/2,ux=dx/d*pu,uy=dy/d*pu;
         {const k=tileIdx(a.x-ux,a.y-uy);if(!(inGrid(a.x-ux,a.y-uy)&&(blocks(k)||GRID[k]))){a.x-=ux;a.y-=uy}}
         {const k=tileIdx(b.x+ux,b.y+uy);if(!(inGrid(b.x+ux,b.y+uy)&&(blocks(k)||GRID[k]))){b.x+=ux;b.y+=uy}}}}
@@ -3530,11 +3568,11 @@ function update(dt){KSRC='';craneUpdate(dt);nailsUpdate(dt);abUpdate(dt);
     if(!NET.guest&&!S.queue.length&&!S.zs.length&&(!S.p.down||NET.on)){if(S.surv)survWaveDone();else endNight()}
   }
   if(S.phase==='day')dogUpdate(dt);
-  for(const s of S.shots){GRID=SOLIDF[s.f||0];FXB=(s.f||0)*FH;s.x+=s.vx*dt;s.y+=s.vy*dt;s.h+=(s.vh||0)*dt;s.life-=dt;
+  for(const s of S.shots){GRID=SOLIDF[s.f||0];FXB=(s.f||0)*FH;const sox=s.x,soy=s.y;s.x+=s.vx*dt;s.y+=s.vy*dt;s.h+=(s.vh||0)*dt;s.life-=dt;
     /* v48: in Survival shots fly at real heights over the terrain, so you can shoot down from a platform or up a ramp */
     const sh=s.ab?s.h+s.g0-gH(s.x,s.y):s.h;
     if(sh<=.02&&!(s.f&&GRID[tileIdx(s.x,s.y)]===5)){s.life=0;burst(s.x,s.y,'#8a7350',4,70,0,.05);if(Math.random()<.4)decal(s.x,s.y,'#2a241c',.18);continue}
-    if(shotBlocked(s,sh,dt)){s.life=0;burst(s.x,s.y,'#ffe08a',3,90,1,Math.min(sh,1.1));sparks(s.x,s.y,Math.min(sh,1.1),Math.atan2(-s.vy,-s.vx),s.big?10:5);sfx('ric',s.x,s.y);continue}if(!s.vis)for(const z of S.zs){if(z.dead||(z.f||0)!==(s.f||0)||(s.hit&&s.hit.has(z)))continue;const zr=s.ab?s.h+s.g0-gH(z.x,z.y):s.h;if(Math.hypot(z.x-s.x,z.y-s.y)<ZT[z.t].r+3&&zr<zH(z)+.06&&zr>-.2){KSRC=s.mine?'w:'+s.tool:'';hurt(z,s.dmg*zoneMul(z,s,zr));KSRC='';if(s.mine)hitMark(z);if(s.pin&&!z.dead){z.stun=Math.max(z.stun||0,ZT[z.t].big?.3:.9);z.kx+=s.vx*.12;z.ky+=s.vy*.12}blood(s.x,s.y,sh,Math.atan2(s.vy,s.vx),s.big?10:5,s.big);sfx('flesh',s.x,s.y);if(Math.random()<.4)sfx('zgrunt',s.x,s.y);if(s.pierce>0){s.pierce--;s.hit.add(z);s.dmg*=.8;blood(s.x,s.y,sh,Math.atan2(s.vy,s.vx),8,1);continue}s.life=0;break}}}
+    if(shotBlocked(s,sh,dt)){s.life=0;burst(s.x,s.y,'#ffe08a',3,90,1,Math.min(sh,1.1));sparks(s.x,s.y,Math.min(sh,1.1),Math.atan2(-s.vy,-s.vx),s.big?10:5);sfx('ric',s.x,s.y);continue}if(!s.vis)for(const z of S.zs){if(z.dead||(z.f||0)!==(s.f||0)||(s.hit&&s.hit.has(z)))continue;const zr=s.ab?s.h+s.g0-gH(z.x,z.y):s.h;if(segD(z.x,z.y,sox,soy,s.x,s.y)<ZT[z.t].r+3&&zr<zH(z)+.06&&zr>-.2){KSRC=s.mine?'w:'+s.tool:'';hurt(z,s.dmg*zoneMul(z,s,zr));KSRC='';if(s.mine)hitMark(z);if(s.pin&&!z.dead){z.stun=Math.max(z.stun||0,ZT[z.t].big?.3:.9);z.kx+=s.vx*.12;z.ky+=s.vy*.12}blood(s.x,s.y,sh,Math.atan2(s.vy,s.vx),s.big?10:5,s.big);sfx('flesh',s.x,s.y);if(Math.random()<.4)sfx('zgrunt',s.x,s.y);if(s.pierce>0){s.pierce--;s.hit.add(z);s.dmg*=.8;blood(s.x,s.y,sh,Math.atan2(s.vy,s.vx),8,1);continue}s.life=0;break}}}
   S.shots=S.shots.filter(s=>{if(s.life<=0&&s.conc&&!s.spl){s.spl=1;concSplat(s)}return s.life>0});
   FXB=0;GRID=SOLID;for(const d of S.dozers){d.x+=460*dt;if(Math.random()<dt*25)smoke(d.x+14,d.y+10,1.6,'#3a3a3a',5);if(Math.random()<dt*30)S.parts.push({x:d.x-40,y:d.y+(Math.random()-.5)*40,vx:-60,vy:(Math.random()-.5)*40,h:.1,vh:1+Math.random(),life:.6,col:'#8a7350',s:5});
     for(const z of S.zs){if(z.dead||z.f||d.hit.has(z))continue;if(Math.abs(z.x-d.x)<46&&Math.abs(z.y-d.y)<38){d.hit.add(z);hurt(z,350);z.kx=120;z.ky=(z.y<d.y?-1:1)*260;S.shake=Math.max(S.shake,4)}}}
@@ -4378,7 +4416,7 @@ $('#survBtn').addEventListener('click',()=>{if(SURVMAP)survLeave();else survEnte
 addEventListener('visibilitychange',()=>{if(document.hidden&&S&&S.running&&!S.paused)setPause(true)});
 
 let last=performance.now(),hudT=0;
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;{const bar=$('#bar'),on=!!(S&&S.running);if(bar&&bar.style.visibility!==(on?'':'hidden'))bar.style.visibility=on?'':'hidden'}lzUpdate();
   if(S&&S.running&&(!S.paused||NET.on)){update(dt);hudT-=dt;if(hudT<=0){ui();hudT=.1}}
   if(locked&&(ovOpen()||!S||!S.running)){try{document.exitPointerLock()}catch(_){}}edgeTurn(dt);netTick(dt);camUpdate(dt);lights(dt);sync(dt);vmUpdate(dt);audioUpdate(dt);fxUpdate(dt);wpUpdate(dt);craneSync(dt);detailUpdate(dt);renderer.clear();renderer.render(scene,camera);renderer.clearDepth();renderer.render(vScene,vCam);drawJoy();requestAnimationFrame(loop)}
 
