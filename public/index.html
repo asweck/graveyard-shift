@@ -3975,7 +3975,7 @@ function camUpdate(dt){
   /* v77: third person. An over-the-shoulder camera behind your worker that pulls in when a wall, ceiling or the ground is
      in the way, and looks at the point your shots converge on so the crosshair stays true */
   if(VIEW3){const yaw=-p.face-Math.PI/2,pit=p.down>0?-.45:Math.max(-1.1,Math.min(1,p.pitch-(S.kick||0)*.06)),cp=Math.cos(pit),fx=-Math.sin(yaw)*cp,fv=Math.sin(pit),fz=-Math.cos(yaw)*cp,rx=Math.cos(yaw),rz=-Math.sin(yaw);
-    const hy=fy+1.0+(p.down>0?-.5:0),want=1.9*(1-ADSK*.45);let sx=x+rx*.6,sy=hy+.22,sz=z+rz*.6;if(tpPad(sx,sy,sz,p)){sx=x;sy=hy;sz=z}
+    const hy=fy+1.0+(p.down>0?-.5:0),want=TPDIST*(1-ADSK*.45);let sx=x+rx*.45,sy=hy+TPHT,sz=z+rz*.45;if(tpPad(sx,sy,sz,p)){sx=x;sy=hy;sz=z}
     const march=up=>{let d=want;for(let k=1;k<=16;k++){const t=want*k/16;if(tpPad(sx-fx*t,sy+up-fv*t,sz-fz*t,p)){d=Math.max(.2,t-want/16-.12);break}}return d};
     /* backed against a wall: lift the camera over it and look down rather than diving into your head */
     let d=march(0);{const d2=d<want*.6?march(.6):0;p.tpUp=lerp(p.tpUp||0,d2>d+.3?.6:0,Math.min(1,dt*5));if(p.tpUp>.05){sy+=p.tpUp;d=march(0)}}
@@ -4436,6 +4436,11 @@ function setGfx(q){GFX=q;try{localStorage.setItem('hh_gfx',q)}catch(e){}const n=
 document.querySelectorAll('.gfxBtn').forEach(b=>b.addEventListener('click',()=>setGfx(GFX==='high'?'med':GFX==='med'?'low':'high')));gfxLabel();
 /* v77: first / third person setting (saved). Tools the third-person worker has no model for borrow the first-person one */
 function viewLabel(){document.querySelectorAll('.viewBtn').forEach(b=>b.textContent='View: '+(VIEW3?'Third person':'First person'))}
+/* v96: third person camera settings (saved): how far back the camera sits and how high above your shoulder it looks down from */
+let TPDIST=1.9,TPHT=.3;try{const d=localStorage.getItem('hh_tpd'),h=localStorage.getItem('hh_tph');if(d!==null&&isFinite(+d))TPDIST=Math.max(1.2,Math.min(4,+d));if(h!==null&&isFinite(+h))TPHT=Math.max(-.2,Math.min(1.5,+h))}catch(_){}
+document.querySelectorAll('.sensBox').forEach(b=>b.insertAdjacentHTML('afterend','<div class="vol tpBox"><label>3rd person distance<input type="range" min="120" max="400" step="5" class="tpD"></label><label>3rd person angle<input type="range" min="-20" max="150" step="2" class="tpH"></label></div>'));
+function tpSync(){document.querySelectorAll('.tpD').forEach(i=>{i.value=Math.round(TPDIST*100)});document.querySelectorAll('.tpH').forEach(i=>{i.value=Math.round(TPHT*100)})}
+document.querySelectorAll('.tpD,.tpH').forEach(i=>i.addEventListener('input',()=>{if(i.classList.contains('tpD'))TPDIST=i.value/100;else TPHT=i.value/100;try{localStorage.setItem('hh_tpd',TPDIST);localStorage.setItem('hh_tph',TPHT)}catch(_){}tpSync()}));tpSync();
 function setView(v){VIEW3=!!v;TPD=.2;try{localStorage.setItem('hh_view',VIEW3?'3':'1')}catch(e){}viewLabel();if(S&&S.running)toast(VIEW3?'Third person':'First person')}
 document.querySelectorAll('.viewBtn').forEach(b=>b.addEventListener('click',()=>setView(!VIEW3)));viewLabel();
 const TPX={};function tpTool(k){for(const j in TPX)TPX[j].visible=j===k;if(TOOLS3[k]||TPX[k]||!VT[k])return;const c=VT[k].clone();c.position.set(0,0,0);c.rotation.set(0,0,0);c.visible=true;hand.add(c);TPX[k]=c}
