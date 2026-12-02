@@ -1,0 +1,9 @@
+{
+  "name": "graveyard-shift-server",
+  "version": "1.0.0",
+  "description": "Self-hosted Graveyard Shift with online co-op",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
+}
