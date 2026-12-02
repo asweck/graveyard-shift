@@ -4681,10 +4681,14 @@ const cmCX=k=>133.3+k*183.3;
 /* the road snakes through each site: DPS day stops per site */
 /* v90: the road. Inside each site it swings in wide S-bends past the day stops; between sites it winds through three extra bends
    (the middle bend between the quarry and downtown is the river bridge). RD.R = every bend, RD.ni = which bend each day stop is */
-function cmRoad(){const R=[],ni=[];let br=0;for(let k=0;k<5;k++){const cx=cmCX(k),cy=CMY[k]+(k%2?8:-6),y0=cy+Math.sin(k*1.3)*55;
-    if(k>0){const a=R[R.length-1],b=[cx-100,y0],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,sg=k%2?1:-1;
-      for(const[q,o]of[[.22,46],[.5,-38],[.78,42]]){if(q===.5&&k===3)br=R.length;R.push([a[0]+dx*q+nx*o*sg,a[1]+dy*q+ny*o*sg])}}
-    for(let j=0;j<DPS;j++){const t=j/(DPS-1);ni.push(R.length);R.push([cx-100+t*200+Math.sin(t*Math.PI*4)*15,cy+Math.sin(t*Math.PI*2.6+k*1.3)*55])}}
+function cmRoad(){const R=[],ni=[];let br=0;
+  /* v92: one clean road with no loops back on itself. In each site it dips through the site in a smooth U (or arches over it in an
+     upside-down U), with the day stops spaced evenly along it; between sites it runs on with one gentle bend, so no two stretches of road ever touch */
+  for(let k=0;k<5;k++){const cx=cmCX(k),cy=CMY[k]+(k%2?8:-6),up=k%2?-1:1,F=t=>[cx-102+204*t+9*Math.sin(t*Math.PI*2),cy-up*60+up*126*Math.sin(t*Math.PI)];
+    if(k>0){const a=R[R.length-1],b=F(0),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(k===3)br=R.length;R.push([mx+(k%2?16:-16),my])}
+    const S=[],cum=[0];for(let i=0;i<=160;i++){S.push(F(i/160));if(i)cum.push(cum[i-1]+Math.hypot(S[i][0]-S[i-1][0],S[i][1]-S[i-1][1]))}
+    const len=cum[160];let si=0;for(let j=0;j<DPS;j++){const want=len*j/(DPS-1);while(si<159&&cum[si+1]<want)si++;const f=(want-cum[si])/Math.max(1e-6,cum[si+1]-cum[si]);
+      ni.push(R.length);R.push([S[si][0]+(S[si+1][0]-S[si][0])*f,S[si][1]+(S[si+1][1]-S[si][1])*f])}}
   return{R,ni,br}}
 function cmNode(i){const k=Math.floor(i/DPS),t=(i%DPS)/(DPS-1),cx=cmCX(k),cy=CMY[k]+(k%2?8:-6);return[cx-94+t*188,cy+Math.sin(t*Math.PI*2.3+k*1.3)*40]}
 function cmBlob(k,sc=1){let sd=91+k*37;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,cx=cmCX(k),cy=CMY[k]+(k%2?8:-6),P=[];for(let j=0;j<18;j++){const a=j/18*6.283,r=1+(R()-.5)*.26;P.push([cx+Math.cos(a)*122*r*sc,cy+Math.sin(a)*98*r*sc])}
