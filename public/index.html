@@ -349,8 +349,15 @@ details ul{margin-top:10px;font-size:15px}
 .cmb{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,280px);gap:10px}
 .cmArt{min-height:0;border-radius:14px;overflow:hidden;border:1px solid #ffffff1a;background:#121417;position:relative}
 .cmArt svg{display:block;width:100%;height:100%}
-.cmArt .site{cursor:pointer}.cmArt .site:hover .blob{stroke:#fff;stroke-width:3}
-.cmArt .site.lock{filter:url(#cmGray)}.cmArt .site.sel .blob{stroke:var(--y);stroke-width:4}
+.cmArt .site{cursor:pointer}.cmArt .site:hover>.blob{opacity:.9}
+.cmArt .site.lock{filter:url(#cmGray)}
+.cmArt{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.cmArt.grab{cursor:grabbing}
+.cmArt .cmOv{position:absolute;inset:0;pointer-events:none}
+.cmZ{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.cmZ button{width:38px;height:38px;border-radius:10px;background:#0b0c0ee0;border:1px solid #ffffff2e;color:#fff;font:700 20px/1 system-ui,sans-serif;display:grid;place-items:center}
+.cmZ button:hover{border-color:var(--y);color:var(--y)}.cmZ button:active{transform:scale(.94)}
+.cmHint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#0b0c0ed0;color:#d8d4cc;font-size:12px;padding:4px 10px;border-radius:8px;pointer-events:none;white-space:nowrap;animation:cmHint 4s 2.5s forwards}
+@keyframes cmHint{to{opacity:0}}
 .cmArt .nd{cursor:pointer}.cmArt .nd.next circle.c{animation:ndP 1.4s ease-in-out infinite}
 @keyframes ndP{50%{stroke-width:9;stroke:#ffc20e88}}
 .cmArt .hat{animation:hatB 1.6s ease-in-out infinite}@keyframes hatB{50%{transform:translateY(-5px)}}
@@ -4669,6 +4676,13 @@ function goFull(){if(!matchMedia('(pointer:coarse)').matches)return;try{const el
 const CMCOL=['#ffc20e','#8fd3ff','#ff8a4a','#c78cff','#7dff6a'],CMY=[378,182,372,176,368];
 const cmCX=k=>133.3+k*183.3;
 /* the road snakes through each site: DPS day stops per site */
+/* v90: the road. Inside each site it swings in wide S-bends past the day stops; between sites it winds through three extra bends
+   (the middle bend between the quarry and downtown is the river bridge). RD.R = every bend, RD.ni = which bend each day stop is */
+function cmRoad(){const R=[],ni=[];let br=0;for(let k=0;k<5;k++){const cx=cmCX(k),cy=CMY[k]+(k%2?8:-6),y0=cy+Math.sin(k*1.3)*55;
+    if(k>0){const a=R[R.length-1],b=[cx-100,y0],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,sg=k%2?1:-1;
+      for(const[q,o]of[[.22,46],[.5,-38],[.78,42]]){if(q===.5&&k===3)br=R.length;R.push([a[0]+dx*q+nx*o*sg,a[1]+dy*q+ny*o*sg])}}
+    for(let j=0;j<DPS;j++){const t=j/(DPS-1);ni.push(R.length);R.push([cx-100+t*200+Math.sin(t*Math.PI*4)*15,cy+Math.sin(t*Math.PI*2.6+k*1.3)*55])}}
+  return{R,ni,br}}
 function cmNode(i){const k=Math.floor(i/DPS),t=(i%DPS)/(DPS-1),cx=cmCX(k),cy=CMY[k]+(k%2?8:-6);return[cx-94+t*188,cy+Math.sin(t*Math.PI*2.3+k*1.3)*40]}
 function cmBlob(k,sc=1){let sd=91+k*37;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,cx=cmCX(k),cy=CMY[k]+(k%2?8:-6),P=[];for(let j=0;j<18;j++){const a=j/18*6.283,r=1+(R()-.5)*.26;P.push([cx+Math.cos(a)*122*r*sc,cy+Math.sin(a)*98*r*sc])}
   let d=`M${((P[0][0]+P[17][0])/2).toFixed(1)},${((P[0][1]+P[17][1])/2).toFixed(1)}`;for(let j=0;j<18;j++){const a=P[j],b=P[(j+1)%18];d+=`Q${a[0].toFixed(1)},${a[1].toFixed(1)} ${((a[0]+b[0])/2).toFixed(1)},${((a[1]+b[1])/2).toFixed(1)}`}return d+'Z'}
@@ -4736,40 +4750,62 @@ function cmArtOf(k){const cx=cmCX(k),cy=CMY[k]+(k%2?8:-6);let sd=500+k*71;const 
     for(let i=0;i<18;i++){const x=cx+(R()-.5)*230,y=cy+(R()-.5)*180;if(!inB(x,y,.95))continue;s+=`<ellipse cx="${f(x+2)}" cy="${f(y+1)}" rx="6" ry="2" fill="#0005"/><path d="M${f(x)},${f(y)}v-12M${f(x)},${f(y-7)}l-5,-5M${f(x)},${f(y-9)}l5,-4" stroke="#3a3226" stroke-width="1.8"/><ellipse cx="${f(x)}" cy="${f(y-13)}" rx="7" ry="4" fill="#2e3a22"/><path d="M${f(x-4)},${f(y-12)}v6M${f(x+3)},${f(y-11)}v7M${f(x+6)},${f(y-12)}v4" stroke="#8a9a72" stroke-width="1"/>`}
     for(let i=0;i<30;i++){const x=cx+(R()-.5)*230,y=cy+(R()-.5)*180;if(inB(x,y,.95))s+=`<path d="M${f(x)},${f(y)}l-1.5,-5M${f(x)},${f(y)}l0,-6M${f(x)},${f(y)}l1.5,-5" stroke="#6a7a3a" stroke-width=".8"/>`}}
   return s}
-let cmSel=-1;
+let cmSel=-1,cmCurPt=[500,270],cmHintOn=1;
+/* v90: pan and zoom. The map is a viewBox window onto the 1000 × 540 drawing: drag to move, pinch or scroll to zoom, or use the buttons */
+const cmVB={x:0,y:0,w:1000,h:540};let cmAR=.54;
+function cmSetVB(){const sv=$('#cmSvg');if(sv)sv.setAttribute('viewBox',`${cmVB.x.toFixed(1)} ${cmVB.y.toFixed(1)} ${cmVB.w.toFixed(1)} ${cmVB.h.toFixed(1)}`)}
+const cmFitW=()=>Math.max(1000,540/cmAR);
+function cmT(x,y,w){w=Math.max(200,Math.min(cmFitW(),w));const h=w*cmAR;return{w,h,x:w>=1000?(1000-w)/2:Math.max(0,Math.min(1000-w,x-w/2)),y:h>=540?(540-h)/2:Math.max(0,Math.min(540-h,y-h/2))}}
+function cmClamp(){const q=cmT(cmVB.x+cmVB.w/2,cmVB.y+cmVB.w*cmAR/2,cmVB.w);Object.assign(cmVB,q)}
+function cmPt(X,Y){const sv=$('#cmSvg');if(!sv)return[0,0,1];const r=sv.getBoundingClientRect(),s=Math.max(cmVB.w/r.width,cmVB.h/r.height),ox=(r.width-cmVB.w/s)/2,oy=(r.height-cmVB.h/s)/2;return[cmVB.x+(X-r.left-ox)*s,cmVB.y+(Y-r.top-oy)*s,s]}
+function cmZoomAt(f,px,py){const nw=Math.max(200,Math.min(cmFitW(),cmVB.w*f)),k=nw/cmVB.w;cmVB.x=px-(px-cmVB.x)*k;cmVB.y=py-(py-cmVB.y)*k;cmVB.w=nw;cmVB.h=nw*cmAR;cmClamp();cmSetVB()}
+function cmFocus(x,y,w){Object.assign(cmVB,cmT(x,y,w));cmSetVB()}
+function cmAnim(x,y,w){const a={...cmVB},b=cmT(x,y,w),t0=performance.now();
+  const step=n=>{const k=Math.min(1,(n-t0)/350),e=1-Math.pow(1-k,3);for(const q of['x','y','w','h'])cmVB[q]=a[q]+(b[q]-a[q])*e;cmSetVB();if(k<1&&!$('#cmap').hidden)requestAnimationFrame(step)};requestAnimationFrame(step)}
+addEventListener('resize',()=>{if(!$('#cmap').hidden){const c=[cmVB.x+cmVB.w/2,cmVB.y+cmVB.h/2],w=cmVB.w;cmapUI();cmFocus(c[0],c[1],w)}});
+const cmPtr=new Map();let cmDrag=0,cmPinch=0;
+$('#cmArt').addEventListener('pointerdown',e=>{if(e.target.closest('.cmZ'))return;cmPtr.set(e.pointerId,[e.clientX,e.clientY]);if(cmPtr.size===1)cmDrag=0;else{const[a,b]=[...cmPtr.values()];cmPinch=Math.hypot(a[0]-b[0],a[1]-b[1])}$('#cmArt').classList.add('grab')});
+addEventListener('pointermove',e=>{const o=cmPtr.get(e.pointerId);if(!o)return;cmPtr.set(e.pointerId,[e.clientX,e.clientY]);
+  if(cmPtr.size===1){const dx=e.clientX-o[0],dy=e.clientY-o[1];cmDrag+=Math.abs(dx)+Math.abs(dy);const s=cmPt(e.clientX,e.clientY)[2];cmVB.x-=dx*s;cmVB.y-=dy*s;cmClamp();cmSetVB()}
+  else if(cmPtr.size===2&&cmPinch){const[a,b]=[...cmPtr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=cmPt((a[0]+b[0])/2,(a[1]+b[1])/2);if(d>10){cmZoomAt(cmPinch/d,m[0],m[1]);cmPinch=d}cmDrag=99}});
+const cmUp=e=>{if(!cmPtr.delete(e.pointerId))return;if(cmPtr.size<2)cmPinch=0;if(!cmPtr.size)$('#cmArt').classList.remove('grab')};
+addEventListener('pointerup',cmUp);addEventListener('pointercancel',cmUp);
+$('#cmArt').addEventListener('wheel',e=>{e.preventDefault();const m=cmPt(e.clientX,e.clientY);cmZoomAt(Math.exp((e.ctrlKey?3:1)*e.deltaY*.0015),m[0],m[1])},{passive:false});
 function cmapUI(){const L=P.level,round=Math.floor((L-1)/(5*DPS)),base=round*5*DPS,cur=Math.floor((L-1-base)/DPS);if(cmSel<0)cmSel=cur;
-  const pts=[];const NN=5*DPS;for(let i=0;i<NN;i++)pts.push(cmNode(i));
-  const path=(a,b)=>{let d=`M${pts[a][0].toFixed(1)},${pts[a][1].toFixed(1)}`;for(let i=a;i<b;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(NN-1,i+2)];
+  const NN=5*DPS,RD=cmRoad(),RP=RD.R,pts=RD.ni.map(j=>RP[j]);cmCurPt=pts[Math.min(NN-1,Math.max(0,L-1-base))];const bx=$('#cmArt').getBoundingClientRect(),OW=Math.round(bx.width)||1000,OH=Math.round(bx.height)||540;cmAR=OH/OW;cmVB.h=cmVB.w*cmAR;
+  /* a and b are day-stop numbers; the curve runs through every bend in between */
+  const path=(a,b)=>{const A=RD.ni[a],B=RD.ni[b];let d=`M${RP[A][0].toFixed(1)},${RP[A][1].toFixed(1)}`;for(let i=A;i<B;i++){const p0=RP[Math.max(0,i-1)],p1=RP[i],p2=RP[i+1],p3=RP[Math.min(RP.length-1,i+2)];
     d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}return d};
-  let h=`<svg viewBox="0 0 1000 540" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"><defs><filter id="cmGray"><feColorMatrix type="saturate" values=".12"/><feComponentTransfer><feFuncR type="linear" slope=".55"/><feFuncG type="linear" slope=".55"/><feFuncB type="linear" slope=".6"/></feComponentTransfer></filter>
+  let h=`<svg id="cmSvg" viewBox="${cmVB.x.toFixed(1)} ${cmVB.y.toFixed(1)} ${cmVB.w.toFixed(1)} ${cmVB.h.toFixed(1)}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"><defs><filter id="cmGray"><feColorMatrix type="saturate" values=".12"/><feComponentTransfer><feFuncR type="linear" slope=".55"/><feFuncG type="linear" slope=".55"/><feFuncB type="linear" slope=".6"/></feComponentTransfer></filter>
     <filter id="cmN" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0"/></filter>
     <filter id="cmEdge" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter>
     <filter id="cmSh" x="-10%" y="-10%" width="130%" height="130%"><feDropShadow dx="3" dy="5" stdDeviation="4" flood-color="#000" flood-opacity=".55"/></filter>
-    <filter id="cmBlur"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="cmBlur"><feGaussianBlur stdDeviation="6"/></filter><filter id="cmFe" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="10"/></filter><filter id="cmBig" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="48"/></filter>
     <pattern id="cmGrid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50,0H0V50" fill="none" stroke="#ffffff0a"/></pattern>
     <radialGradient id="cmV" cx=".5" cy=".5" r=".72"><stop offset=".58" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".65"/></radialGradient>
-    <linearGradient id="cmBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c211d"/><stop offset="1" stop-color="#121514"/></linearGradient>
+    <linearGradient id="cmBg" x1="0" y1="0" x2="0" y2="1" gradientUnits="userSpaceOnUse" gradientTransform="scale(1,540)"><stop offset="0" stop-color="#1c211d"/><stop offset="1" stop-color="#121514"/></linearGradient>
     ${CMG.map((g,k)=>`<radialGradient id="cmG${k}" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="${g[0]}"/><stop offset="1" stop-color="${g[1]}"/></radialGradient>`).join('')}
     <clipPath id="cmClip"><rect x="14" y="14" width="972" height="512" rx="10"/></clipPath></defs>
-    <rect width="1000" height="540" fill="#0b0c0e"/><g clip-path="url(#cmClip)"><rect width="1000" height="540" fill="url(#cmBg)"/>`;
+    <rect x="-700" y="-700" width="2400" height="1940" fill="#161a17"/><g><rect x="-700" y="-700" width="2400" height="1940" fill="url(#cmBg)"/>`;
+  /* v90: one continuous landscape. Each site's ground colour spreads out in a wide soft field so dirt fades into snow, snow into red sand, sand into city and city into swamp */
+  h+=`<g filter="url(#cmBig)" opacity=".9">${[0,1,2,3,4].map(k=>`<ellipse cx="${cmCX(k).toFixed(0)}" cy="${CMY[k]}" rx="190" ry="250" fill="${CMG[k][1]}"/>`).join('')}${[0,1,2,3,4].map(k=>`<ellipse cx="${cmCX(k).toFixed(0)}" cy="${CMY[k]}" rx="120" ry="110" fill="${CMG[k][0]}" opacity=".55"/>`).join('')}</g>`;
   /* the wilds between the sites: hills, a river with a bridge, forests, dirt tracks and a little town */
   {let sd=1234;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,far=(x,y,m=1.25)=>[0,1,2,3,4].every(k=>((x-cmCX(k))/122)**2+((y-CMY[k])/98)**2>m*m);
    for(let j=0;j<9;j++)h+=`<path d="M-20,${30+j*62}C220,${-10+j*62+R()*30} 560,${90+j*62-R()*30} 1020,${20+j*62}" fill="none" stroke="#ffffff07" stroke-width="1.5"/>`;
    for(let i=0;i<34;i++){const x=R()*1000,y=R()*540;if(!far(x,y,1.15))continue;const w=14+R()*22;h+=`<path d="M${(x-w).toFixed(0)},${y.toFixed(0)}Q${x.toFixed(0)},${(y-w*.8).toFixed(0)} ${(x+w).toFixed(0)},${y.toFixed(0)}" fill="#ffffff06" stroke="#ffffff12"/>`}
-   const RA=3*DPS-1,RB=3*DPS,mx=(pts[RA][0]+pts[RB][0])/2,my=(pts[RA][1]+pts[RB][1])/2,rv=`M${mx-70},-10C${mx-20},120 ${mx-60},${my-90} ${mx},${my}S${mx+60},${my+120} ${mx+10},550`;
+   const BM=RP[RD.br],mx=BM[0],my=BM[1],rv=`M${mx-140},-320C${mx-90},-120 ${mx+10},20 ${mx-20},120S${mx-60},${my-90} ${mx},${my}S${mx+60},${my+120} ${mx+10},560S${mx+80},760 ${mx+40},880`;
    h+=`<path d="${rv}" fill="none" stroke="#0e1a22" stroke-width="20"/><path d="${rv}" fill="none" stroke="#24506a" stroke-width="14"/><path d="${rv}" fill="none" stroke="#4a86a8" stroke-width="3" stroke-dasharray="10 14" opacity=".6"/>`;
-   const ba=Math.atan2(pts[RB][1]-pts[RA][1],pts[RB][0]-pts[RA][0])*180/Math.PI;h+=`<g transform="translate(${mx.toFixed(1)},${my.toFixed(1)}) rotate(${ba.toFixed(1)})"><rect x="-22" y="-11" width="44" height="22" fill="#5a4a3a" stroke="#2a2016" stroke-width="2"/>${[-16,-8,0,8,16].map(x=>`<path d="M${x},-11v22" stroke="#3a2e22"/>`).join('')}</g>`;
-   for(let i=0;i<120;i++){const x=R()*1000,y=R()*540;if(!far(x,y))continue;const z=4+R()*4;h+=`<circle cx="${(x+2).toFixed(1)}" cy="${(y+2).toFixed(1)}" r="${z.toFixed(1)}" fill="#0006"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${z.toFixed(1)}" fill="${['#24361f','#2c4226','#1f2f1b'][i%3]}"/><circle cx="${(x-z*.3).toFixed(1)}" cy="${(y-z*.3).toFixed(1)}" r="${(z*.4).toFixed(1)}" fill="#ffffff10"/>`}
+   const ba=Math.atan2(RP[RD.br+1][1]-RP[RD.br-1][1],RP[RD.br+1][0]-RP[RD.br-1][0])*180/Math.PI;h+=`<g transform="translate(${mx.toFixed(1)},${my.toFixed(1)}) rotate(${ba.toFixed(1)})"><rect x="-22" y="-11" width="44" height="22" fill="#5a4a3a" stroke="#2a2016" stroke-width="2"/>${[-16,-8,0,8,16].map(x=>`<path d="M${x},-11v22" stroke="#3a2e22"/>`).join('')}</g>`;
+   for(let i=0;i<260;i++){const x=R()*1600-300,y=R()*940-200;if(!far(x,y))continue;const z=4+R()*4;h+=`<circle cx="${(x+2).toFixed(1)}" cy="${(y+2).toFixed(1)}" r="${z.toFixed(1)}" fill="#0006"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${z.toFixed(1)}" fill="${['#24361f','#2c4226','#1f2f1b'][i%3]}"/><circle cx="${(x-z*.3).toFixed(1)}" cy="${(y-z*.3).toFixed(1)}" r="${(z*.4).toFixed(1)}" fill="#ffffff10"/>`}
    for(const[x0,y0,x1,y1]of[[0,250,140,330],[330,10,330,90],[690,20,690,80],[1000,250,880,300],[500,540,520,470]])h+=`<path d="M${x0},${y0}Q${(x0+x1)/2+30},${(y0+y1)/2} ${x1},${y1}" fill="none" stroke="#6a5a42" stroke-width="2" stroke-dasharray="4 4" opacity=".7"/>`;
    h+=`<g transform="translate(420,250)" opacity=".85">${[[0,0],[12,-4],[-10,6],[6,10],[20,8]].map(([x,y])=>`<rect x="${x}" y="${y}" width="8" height="7" fill="#8a7a6a"/><path d="M${x-1},${y}l5,-4l5,4z" fill="#9b3a2a"/>`).join('')}<text x="8" y="30" text-anchor="middle" fill="#ffffff66" font-size="9" font-family="'Barlow Condensed',sans-serif" font-style="italic">Old Millbrook (abandoned)</text></g>`;
    h+=`<text x="${(mx+26).toFixed(0)}" y="${(my+70).toFixed(0)}" fill="#6aa0c088" font-size="10" font-style="italic" font-family="'Barlow Condensed',sans-serif" transform="rotate(70 ${(mx+26).toFixed(0)} ${(my+70).toFixed(0)})">Grave River</text>`}
-  h+=`<rect width="1000" height="540" fill="url(#cmGrid)"/>`;
+  h+=`<rect x="-700" y="-700" width="2400" height="1940" fill="url(#cmGrid)"/>`;
   for(let k=0;k<5;k++){const st=k<cur?'done':k===cur?'cur':'lock';
-    h+=`<g class="site ${st}${k===cmSel?' sel':''}" data-site="${k}"><path d="${cmBlob(k,1.16)}" fill="none" stroke="#ffffff10" stroke-width="1.2"/><path d="${cmBlob(k,1.08)}" fill="none" stroke="#ffffff16" stroke-width="1.2"/>
-      <g filter="url(#cmSh)"><path class="blob" d="${cmBlob(k)}" fill="url(#cmG${k})" stroke="#000000a0" stroke-width="2.5" filter="url(#cmEdge)"/></g>${cmArtOf(k)}`;
+    h+=`<g class="site ${st}${k===cmSel?' sel':''}" data-site="${k}"><path class="blob" d="${cmBlob(k,1.04)}" fill="url(#cmG${k})" filter="url(#cmFe)"/>${k===cmSel?`<path d="${cmBlob(k,1.1)}" fill="none" stroke="#ffc20e" stroke-width="2" stroke-dasharray="7 6" opacity=".85"/>`:''}${cmArtOf(k)}`;
     if(st==='lock'){const cx=cmCX(k),cy=CMY[k]+(k%2?8:-6);h+=`<g opacity=".38" filter="url(#cmBlur)">${[[-70,-30,40],[-20,-50,46],[40,-30,44],[80,10,36],[30,30,48],[-40,36,44],[-90,20,34]].map(([x,y,r])=>`<circle cx="${cx+x}" cy="${cy+y}" r="${r}" fill="#c8ccd2"/>`).join('')}</g><g transform="translate(${cx},${cy-6})"><circle r="17" fill="#0b0c0ecc" stroke="#ffffff55"/><text y="6" text-anchor="middle" font-size="16">🔒</text></g>`}
     h+=`</g>`}
-  h+=`<rect width="1000" height="540" fill="#000" filter="url(#cmN)" pointer-events="none"/>`;
+  h+=`<rect x="-400" y="-300" width="1800" height="1140" fill="#000" filter="url(#cmN)" pointer-events="none"/>`;
   h+=`<path d="${path(0,NN-1)}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="20" stroke-linecap="round" transform="translate(2,4)"/><path d="${path(0,NN-1)}" fill="none" stroke="#0b0c0e" stroke-width="15" stroke-linecap="round"/><path d="${path(0,NN-1)}" fill="none" stroke="#3a3e44" stroke-width="11" stroke-linecap="round"/><path d="${path(0,NN-1)}" fill="none" stroke="#6a6e74" stroke-width="11" stroke-linecap="round" stroke-dasharray="1 9" opacity=".5"/><path d="${path(0,NN-1)}" fill="none" stroke="#ffffff40" stroke-width="1.6" stroke-dasharray="8 8"/>`;
   const ci=L-1-base;if(ci>0)h+=`<path d="${path(0,Math.min(NN-1,ci))}" fill="none" stroke="#ffc20e" stroke-width="6" stroke-linecap="round"/>`;
   for(let k=0;k<5;k++){const C=CMAPS[k],cx=cmCX(k),ly=CMY[k]+(k%2?-120:116),st=k<cur?'✓ Cleared':k===cur?'▶ You are here':'🔒 Locked';
@@ -4777,13 +4813,14 @@ function cmapUI(){const L=P.level,round=Math.floor((L-1)/(5*DPS)),base=round*5*D
   for(let i=0;i<NN;i++){const d=base+i+1,[x,y]=pts[i],boss=i%5===4,st=d<L?'done':d===L?'next':'lock',r=boss?14:11,fill=st==='done'?'#2f8a4a':st==='next'?'#ffc20e':'#24272b',stroke=boss?'#ff5a4f':st==='lock'?'#4a4e55':'#0b0c0e',tc=st==='next'?'#111':st==='done'?'#fff':'#8a8f96';
     h+=`<g class="nd ${st}" ${st==='next'?'data-play="1"':`data-site="${Math.floor(i/DPS)}"`}><circle class="c" cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="3"/><text x="${x.toFixed(1)}" y="${(y+3.6).toFixed(1)}" text-anchor="middle" font-family="Bungee,sans-serif" font-size="${boss?10:d>99?7.5:9.5}" fill="${tc}">${st==='done'?'✓':boss?'💀':d}</text></g>`;
     if(st==='next')h+=`<g class="hat" style="pointer-events:none"><path d="M${x-13},${y-r-8}q13,-22 26,0z" fill="#ffc20e" stroke="#111" stroke-width="2"/><rect x="${x-17}" y="${y-r-9}" width="34" height="5" rx="2" fill="#ffc20e" stroke="#111" stroke-width="1.5"/></g>`}
-  h+=`<rect width="1000" height="540" fill="url(#cmV)" pointer-events="none"/>
-    <g transform="translate(940,66)" pointer-events="none"><circle r="30" fill="#0b0c0eb0" stroke="#ffffff40"/><circle r="22" fill="none" stroke="#ffffff22" stroke-dasharray="2 3"/><path d="M0,-26L5,0L0,26L-5,0Z" fill="#c9c4b8"/><path d="M0,-26L5,0H-5Z" fill="#ffc20e"/><path d="M-26,0L0,4L26,0L0,-4Z" fill="#8a8f96"/><circle r="2.5" fill="#111"/><text y="-34" text-anchor="middle" fill="#fff" font-size="10" font-family="Bungee,sans-serif">N</text></g>
-    <g transform="translate(28,30)" pointer-events="none"><rect width="186" height="30" rx="6" fill="#0b0c0ec8" stroke="#ffc20e66"/><rect width="6" height="30" rx="2" fill="#ffc20e"/><text x="16" y="13" fill="#ffc20e" font-family="Bungee,sans-serif" font-size="10.5">GRAVEYARD SHIFT</text><text x="16" y="24" fill="#c9c4b8" font-family="'Barlow Condensed',sans-serif" font-size="9.5" letter-spacing="1">CAMPAIGN SURVEY · SHEET ${round+1}</text></g>
-    <g transform="translate(28,70)" pointer-events="none"><rect width="150" height="58" rx="6" fill="#0b0c0ec8" stroke="#ffffff22"/>${[['#2f8a4a','✓','Survived'],['#ffc20e','','Next day'],['#24272b','💀','Boss night']].map(([c,t,l],j)=>`<circle cx="16" cy="${13+j*16}" r="6" fill="${c}" stroke="${j===2?'#ff5a4f':'#0b0c0e'}" stroke-width="2"/><text x="16" y="${16+j*16}" text-anchor="middle" font-size="7" fill="#fff">${t}</text><text x="28" y="${17+j*16}" fill="#d8d4cc" font-family="'Barlow Condensed',sans-serif" font-size="11">${l}</text>`).join('')}<text x="90" y="17" fill="#d8d4cc" font-family="'Barlow Condensed',sans-serif" font-size="11">🔒 Locked</text><path d="M86,33h22" stroke="#24506a" stroke-width="5"/><text x="112" y="36" fill="#d8d4cc" font-family="'Barlow Condensed',sans-serif" font-size="11">River</text></g>
-    <g transform="translate(848,124)" pointer-events="none"><rect x="-6" y="-14" width="132" height="30" rx="6" fill="#0b0c0ec8"/>${[0,1,2,3].map(j=>`<rect x="${j*30}" y="0" width="30" height="5" fill="${j%2?'#c9c4b8':'#3a3e44'}" stroke="#0b0c0e"/>`).join('')}<text x="0" y="-4" fill="#c9c4b8" font-size="9" font-family="'Barlow Condensed',sans-serif">0</text><text x="120" y="-4" text-anchor="end" fill="#c9c4b8" font-size="9" font-family="'Barlow Condensed',sans-serif">20 miles</text></g>
-    </g><rect x="14" y="14" width="972" height="512" rx="10" fill="none" stroke="#c9c4b855" stroke-width="2"/><rect x="20" y="20" width="960" height="500" rx="7" fill="none" stroke="#c9c4b822" stroke-width="1"/>
-    ${[[14,14,1,1],[986,14,-1,1],[14,526,1,-1],[986,526,-1,-1]].map(([x,y,a,b])=>`<path d="M${x},${y+b*26}V${y}H${x+a*26}" fill="none" stroke="#ffc20e" stroke-width="3"/>`).join('')}</svg>`;
+  h+=`</g></svg><svg class="cmOv" viewBox="0 0 ${OW} ${OH}" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="cmV2" cx=".5" cy=".5" r=".72"><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs><rect width="${OW}" height="${OH}" fill="url(#cmV2)"/>
+    <g transform="translate(${OW-48},54)" pointer-events="none"><circle r="30" fill="#0b0c0eb0" stroke="#ffffff40"/><circle r="22" fill="none" stroke="#ffffff22" stroke-dasharray="2 3"/><path d="M0,-26L5,0L0,26L-5,0Z" fill="#c9c4b8"/><path d="M0,-26L5,0H-5Z" fill="#ffc20e"/><path d="M-26,0L0,4L26,0L0,-4Z" fill="#8a8f96"/><circle r="2.5" fill="#111"/><text y="-34" text-anchor="middle" fill="#fff" font-size="10" font-family="Bungee,sans-serif">N</text></g>
+    <g transform="translate(18,18)" pointer-events="none"><rect width="186" height="30" rx="6" fill="#0b0c0ec8" stroke="#ffc20e66"/><rect width="6" height="30" rx="2" fill="#ffc20e"/><text x="16" y="13" fill="#ffc20e" font-family="Bungee,sans-serif" font-size="10.5">GRAVEYARD SHIFT</text><text x="16" y="24" fill="#c9c4b8" font-family="'Barlow Condensed',sans-serif" font-size="9.5" letter-spacing="1">CAMPAIGN SURVEY · SHEET ${round+1}</text></g>
+    <g transform="translate(18,56)" pointer-events="none" ${OW<640?'display="none"':''}><rect width="150" height="58" rx="6" fill="#0b0c0ec8" stroke="#ffffff22"/>${[['#2f8a4a','✓','Survived'],['#ffc20e','','Next day'],['#24272b','💀','Boss night']].map(([c,t,l],j)=>`<circle cx="16" cy="${13+j*16}" r="6" fill="${c}" stroke="${j===2?'#ff5a4f':'#0b0c0e'}" stroke-width="2"/><text x="16" y="${16+j*16}" text-anchor="middle" font-size="7" fill="#fff">${t}</text><text x="28" y="${17+j*16}" fill="#d8d4cc" font-family="'Barlow Condensed',sans-serif" font-size="11">${l}</text>`).join('')}<text x="90" y="17" fill="#d8d4cc" font-family="'Barlow Condensed',sans-serif" font-size="11">🔒 Locked</text><path d="M86,33h22" stroke="#24506a" stroke-width="5"/><text x="112" y="36" fill="#d8d4cc" font-family="'Barlow Condensed',sans-serif" font-size="11">River</text></g>
+    <g transform="translate(26,${OH-20})" pointer-events="none"><rect x="-6" y="-14" width="132" height="30" rx="6" fill="#0b0c0ec8"/>${[0,1,2,3].map(j=>`<rect x="${j*30}" y="0" width="30" height="5" fill="${j%2?'#c9c4b8':'#3a3e44'}" stroke="#0b0c0e"/>`).join('')}<text x="0" y="-4" fill="#c9c4b8" font-size="9" font-family="'Barlow Condensed',sans-serif">0</text><text x="120" y="-4" text-anchor="end" fill="#c9c4b8" font-size="9" font-family="'Barlow Condensed',sans-serif">20 miles</text></g>
+    <rect x="6" y="6" width="${OW-12}" height="${OH-12}" rx="10" fill="none" stroke="#c9c4b855" stroke-width="2"/><rect x="11" y="11" width="${OW-22}" height="${OH-22}" rx="7" fill="none" stroke="#c9c4b822" stroke-width="1"/>
+    ${[[6,6,1,1],[OW-6,6,-1,1],[6,OH-6,1,-1],[OW-6,OH-6,-1,-1]].map(([x,y,a,b])=>`<path d="M${x},${y+b*26}V${y}H${x+a*26}" fill="none" stroke="#ffc20e" stroke-width="3"/>`).join('')}</svg>`;
+  h+=`<div class="cmZ"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="me" aria-label="Go to my day">◎</button><button type="button" data-z="fit" aria-label="Show the whole map">⤢</button></div>${cmHintOn?'<div class="cmHint">Drag to move · pinch or scroll to zoom</div>':''}`;cmHintOn=0;
   $('#cmArt').innerHTML=h;
   $('#cmRound').textContent=(round?'Overtime round '+(round+1)+' · the horde hits harder · ':'')+'Site '+(cur+1)+' of 5 · next up: Day '+L;
   const k=cmSel,C=CMAPS[k],a=base+k*DPS+1,stt=k<cur?'Cleared':k===cur?'You are here':'Locked';
@@ -4791,12 +4828,13 @@ function cmapUI(){const L=P.level,round=Math.floor((L-1)/(5*DPS)),base=round*5*D
   $('#cmInfo').style.setProperty('--c',CMCOL[k]);
   $('#cmInfo').innerHTML=`<div class="ic">${C.icon}</div><h3>${C.name}</h3><div class="st">Days ${a}–${a+DPS-1} · ${stt}</div><p>${C.blurb}</p><ul>${C.feat.map(f=>'<li>'+f+'</li>').join('')}</ul><div class="pr">${pr}</div>`+
     (k===cur&&!NET.guest?`<button class="btn go" id="cmPlay">▶ Play Day ${L}${(L-1)%5===4?' · boss':''}</button>`:k<cur?`<div class="lk">✓ All ${DPS} days survived</div>`:k===cur?`<div class="lk">Waiting for the host</div>`:`<div class="lk">🔒 Survive day ${a-1} to get here</div>`)}
-function cmapOpen(){if(SURVMAP||(S&&S.running))return;cmSel=-1;cmapUI();$('#intro').hidden=true;$('#cmap').hidden=false}
+function cmapOpen(){if(SURVMAP||(S&&S.running))return;cmSel=-1;cmHintOn=1;$('#intro').hidden=true;$('#cmap').hidden=false;cmapUI();cmFocus(cmCurPt[0],cmCurPt[1],560)}
 function cmPlay(){$('#cmap').hidden=true;$('#intro').hidden=false;$('#startBtn').click()}
 $('#mapBtn').addEventListener('click',cmapOpen);
 $('#levels').addEventListener('click',cmapOpen);
 $('#cmBack').addEventListener('click',()=>{$('#cmap').hidden=true;menuUI();$('#intro').hidden=false});
-$('#cmArt').addEventListener('click',e=>{const pl=e.target.closest('[data-play]');if(pl&&!NET.guest){cmPlay();return}const st=e.target.closest('[data-site]');if(st){cmSel=+st.dataset.site;cmapUI()}});
+$('#cmArt').addEventListener('click',e=>{const zb=e.target.closest('[data-z]');if(zb){const z=zb.dataset.z,c=[cmVB.x+cmVB.w/2,cmVB.y+cmVB.h/2];if(z==='in')cmAnim(c[0],c[1],Math.max(200,cmVB.w/1.5));else if(z==='out')cmAnim(c[0],c[1],Math.min(1000,cmVB.w*1.5));else if(z==='fit')cmAnim(500,270,9999);else cmAnim(cmCurPt[0],cmCurPt[1],460);return}
+  if(cmDrag>8){cmDrag=0;return}const pl=e.target.closest('[data-play]');if(pl&&!NET.guest){cmPlay();return}const st=e.target.closest('[data-site]');if(st){cmSel=+st.dataset.site;cmapUI()}});
 $('#cmInfo').addEventListener('click',e=>{if(e.target.closest('#cmPlay'))cmPlay()});
 function cmapMini(){const L=P.level,cur=Math.floor((L-1)%(5*DPS)/DPS),el=$('#mmSites');if(!el)return;let h='';for(let k=0;k<5;k++)h+=`<i class="${k<cur?'done':k===cur?'cur':''}" title="${CMAPS[k].name}">${CMAPS[k].icon}</i>`;el.innerHTML=h;$('#mmName').textContent=CMAPS[mapForDay(L)].name}
 /* travelling to another site reloads the page into it (and, in co-op, rejoins the same room afterwards) */
