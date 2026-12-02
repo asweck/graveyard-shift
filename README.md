@@ -10,7 +10,7 @@ This folder runs the whole game on your own server. Co-op goes through your serv
 
 | Path | What it is |
 |---|---|
-| `public/index.html` | The game. Same as the claude.ai version (v83), with co-op pointed at this server. |
+| `public/index.html` | The game. Same as the claude.ai version (v84), with co-op pointed at this server. |
 | `public/three.min.js` | The 3D library, served locally. |
 | `server.js` | A small Node.js server. It serves the game and relays co-op rooms over a WebSocket at `/ws`. |
 | `package.json` | Lists the one dependency (`ws`). |

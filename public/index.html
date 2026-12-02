@@ -2477,7 +2477,7 @@ function explode(x,y,vis){const ef=Math.round(FXB/FH);sfx('boom',x,y);fireball(x
   if(!vis)for(const z of S.zs)if(!z.dead&&z.f===ef&&Math.hypot(z.x-x,z.y-y)<70)hurt(z,30)}
 function nearest(x,y,r){let b=null,bd=r;for(const z of S.zs){if(z.dead||z.f||!inGrid(z.x,z.y))continue;const d=Math.hypot(z.x-x,z.y-y);if(d<bd&&los(x,y,z.x,z.y)){bd=d;b=z}}return b}
 /* shots fly in 3D: pt is the up/down angle. Horizontal speed shrinks by cos(pt) and height changes by sin(pt) (tiles per second) */
-function fireA(x,y,a,dmg,h=.75,mine,pt=0){const c=Math.cos(pt);if(mine)dmg*=PMUL;S.shots.push({x,y,vx:Math.cos(a)*620*c,vy:Math.sin(a)*620*c,vh:620*Math.sin(pt)/T,life:.6,dmg,h,mine,pm:mine?PMUL:1,tool:mine?S.tool:'',f:Math.round(FXB/FH)});if(TERR&&!FXB){const q=S.shots[S.shots.length-1];q.ab=1;q.g0=gH(x,y)}if(mine)S.muz=.06;flash(x,y,h,a);return a}
+function fireA(x,y,a,dmg,h=.75,mine,pt=0){const c=Math.cos(pt);if(mine)dmg*=PMUL;if(mine&&S.p){x=S.p.x;y=S.p.y}S.shots.push({x,y,vx:Math.cos(a)*620*c,vy:Math.sin(a)*620*c,vh:620*Math.sin(pt)/T,life:mine?1:.6,dmg,h,mine,pm:mine?PMUL:1,tool:mine?S.tool:'',f:Math.round(FXB/FH)});if(TERR&&!FXB){const q=S.shots[S.shots.length-1];q.ab=1;q.g0=gH(x,y)}if(mine)S.muz=.06;flash(x,y,h,a);return a}
 const zH=z=>ZT[z.t].h||1.65*ZT[z.t].r/11*.95;
 /* the player aims with the camera's pitch. Light aim assist only nudges the shot up or down to a zombie's chest when the crosshair is already close to it */
 const SHOT_H=.97;
@@ -2528,7 +2528,19 @@ function unstick(dt){const ps=players().filter(q=>!q.down);if(!ps.length)return;
   for(const z of S.zs){if(z.dead||z.rise>0||ZT[z.t].bossK)continue;let d=1e9;for(const q of ps)d=Math.min(d,Math.hypot(q.x-z.x,q.y-z.y));
     if(z.best===undefined||d<z.best-T*.75){z.best=d;z.stuckT=0;continue}z.stuckT=(z.stuckT||0)+dt;
     if(z.stuckT>25&&d>5*T&&!z.f){const e=S.surv?survDig():digSpot();z.x=tcx(e)+(Math.random()-.5)*12;z.y=tcy(e)+(Math.random()-.5)*12;z.ex=z.x;z.ey=z.y;z.rise=RISE*.6;z.best=undefined;z.stuckT=0;digFx(z.x,z.y,ZT[z.t].big)}}}
-function aimPitch(t){const p=S.p,base=p.pitch;if(!t)return base;const d=Math.hypot(t.x-p.x,t.y-p.y)/T,need=Math.atan2(zH(t)*.6+gH(t.x,t.y)*(t.f?0:1)-SHOT_H-(p.f?0:gH(p.x,p.y)),Math.max(.3,d));return Math.abs(need-base)<(d<2.5?.9:.16)?need:base}
+/* v84: no aim assist. Shots go exactly where the crosshair points: in first person along your view; in third person toward
+   whatever the crosshair is over (a zombie, a wall or the ground), found by tracing the camera's centre ray, so the over-the-shoulder
+   offset never pulls shots off target */
+function aimPitch(){return VIEW3&&!CR.on?tpAim().p:S.p.pitch}
+const _ad=new THREE.Vector3();let tpA={t:-1,a:0,p:0};
+function tpAim(){if(tpA.t===S.time)return tpA;const p=S.p,f=p.f||0,c=camera.position;camera.getWorldDirection(_ad);
+  let hx=c.x+_ad.x*40,hy=c.y+_ad.y*40,hz=c.z+_ad.z*40;
+  outer:for(let k=Math.max(.3,TPD-.2);k<40;k+=.15){const x=c.x+_ad.x*k,y=c.y+_ad.y*k,z=c.z+_ad.z*k,px=(x+COLS/2)*T,py=(z+ROWS/2)*T,fl=f?f*FH:(TERR?gH(px,py):0);
+    if(y<fl){hx=x;hy=fl;hz=z;break}
+    for(const q of S.zs){if(q.dead||(q.f||0)!==f)continue;const b=f?f*FH:gH(q.x,q.y);if(Math.hypot(q.x-px,q.y-py)<ZT[q.t].r&&y>b&&y<b+zH(q)){hx=x;hy=y;hz=z;break outer}}
+    if(inGrid(px,py)){const i=tileIdx(px,py),v=SOLIDF[f][i];if(v&&v!==5&&v!==7&&v!==9&&y<objTop(i,f)+(f?f*FH:0)){hx=x;hy=y;hz=z;break}}}
+  const tx=(hx+COLS/2)*T,ty=(hz+ROWS/2)*T,d=Math.hypot(tx-p.x,ty-p.y)/T,base=(f?f*FH:(TERR?gH(p.x,p.y):0))+SHOT_H;
+  tpA={t:S.time,a:d>.4?Math.atan2(ty-p.y,tx-p.x):p.face,p:Math.atan2(hy-base,Math.max(.4,d))};return tpA}
 function fire(x,y,z,dmg,h=.75){return fireA(x,y,Math.atan2(z.y-y,z.x-x),dmg,h)}
 const adiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return Math.abs(d)};
 function inFront(x,y,a,r,cone){const out=[];for(const z of S.zs){if(z.dead||z.f!==S.p.f||!inGrid(z.x,z.y))continue;const d=Math.hypot(z.x-x,z.y-y);if(d<r+ZT[z.t].r&&(d<14||adiff(Math.atan2(z.y-y,z.x-x),a)<cone)&&los(x,y,z.x,z.y))out.push([z,d])}return out.sort((p,q)=>p[1]-q[1]).map(p=>p[0])}
@@ -3482,7 +3494,7 @@ function pUpdate(dt){GRID=SOLIDF[S.p.f];FXB=S.p.f*FH;if(S.p.fy===undefined)S.p.f
   if(S.armor.regen&&p.hp<p.max)p.hp=Math.min(p.max,p.hp+S.armor.regen*dt);
   pMove(dt,S.carry?95:135);
   p.cd-=dt;
-  p.recoil=Math.max(0,p.recoil-dt*6);const fa=p.face;const WL=S.wl[S.tool]||1,cd0=p.cd;PMUL=wDmg(WL)*(S.rushT>0?1.5:1)*(S.ch==='boss'?1.15:1)*(S.ch==='weld'&&MELEE[S.tool]?1.3:1);KSRC='w:'+S.tool;
+  p.recoil=Math.max(0,p.recoil-dt*6);const fa=VIEW3&&!CR.on?tpAim().a:p.face;const WL=S.wl[S.tool]||1,cd0=p.cd;PMUL=wDmg(WL)*(S.rushT>0?1.5:1)*(S.ch==='boss'?1.15:1)*(S.ch==='weld'&&MELEE[S.tool]?1.3:1);KSRC='w:'+S.tool;
   if(p.swingT!==undefined&&p.swingT<.8){if(S.hitStop>0)S.hitStop-=dt;else p.swingT+=dt;
     if(p.hitDue&&p.swingT>=.3){p.hitDue=0;const hx=p.x+Math.cos(fa)*34,hy=p.y+Math.sin(fa)*34;let n=0;S.kick=1;
       for(const q of inFront(p.x,p.y,fa,66,.75)){hurt(q,60);hitMark(q);n++;const kb=ZT[q.t].big?90:360;q.kx=Math.cos(fa)*kb;q.ky=Math.sin(fa)*kb;q.stun=.45;blood(q.x,q.y,1,fa,14,1);burst(q.x,q.y,'#eeeeee',3)}
@@ -3503,20 +3515,20 @@ function pUpdate(dt){GRID=SOLIDF[S.p.f];FXB=S.p.f*FH;if(S.p.fy===undefined)S.p.f
     if(S.reloadT>0){S.reloadT-=dt;firing=false;if(S.reloadT<=0){S.reloadT=0;S.mag[S.tool]=GMg.n;sfx('restock')}}
     else if(S.mag[S.tool]<=0){firing=false;if(fSave)startReload()}}
   const cdF=p.cd;
-  if(CR.on){}else if(S.tool==='concrete'){if(firing&&p.cd<=0){fireA(p.x+Math.cos(fa+1.2)*6,p.y+Math.sin(fa+1.2)*6,fa,60,SHOT_H,1,p.pitch+.02);const sh=S.shots[S.shots.length-1];sh.conc=1;sh.big=1;sh.vx*=.72;sh.vy*=.72;sh.vh-=.25;sh.life=1;
+  if(CR.on){}else if(S.tool==='concrete'){if(firing&&p.cd<=0){fireA(p.x+Math.cos(fa+1.2)*6,p.y+Math.sin(fa+1.2)*6,fa,60,SHOT_H,1,aimPitch()+.02);const sh=S.shots[S.shots.length-1];sh.conc=1;sh.big=1;sh.vx*=.72;sh.vy*=.72;sh.vh-=.25;sh.life=1;
       p.cd=1.05;p.recoil=2.4;S.kick=1;sfx('concrete');S.shake=Math.max(S.shake,4);burst(p.x+Math.cos(fa)*40,p.y+Math.sin(fa)*40,'#b8b4aa',5,120,0,.9)}}
-  else if(S.tool==='rebar'){if(firing&&p.cd<=0){const tg=inFront(p.x,p.y,fa,340,.07)[0],ang=tg?Math.atan2(tg.y-p.y,tg.x-p.x):fa;fireA(p.x+Math.cos(fa+1.2)*6,p.y+Math.sin(fa+1.2)*6,ang,95,SHOT_H,1,aimPitch(tg));
+  else if(S.tool==='rebar'){if(firing&&p.cd<=0){const tg=null,ang=fa;fireA(p.x+Math.cos(fa+1.2)*6,p.y+Math.sin(fa+1.2)*6,ang,95,SHOT_H,1,aimPitch(tg));
       const sh=S.shots[S.shots.length-1];sh.pierce=99;sh.big=1;sh.pin=1;sh.vx*=1.6;sh.vy*=1.6;sh.vh*=1.6;sh.hit=new Set();p.cd=1.25;p.recoil=2.6;S.kick=1;sfx('rebar');S.shake=Math.max(S.shake,4)}}
   else if(S.tool==='gatling'){if(firing&&S.nails<=0&&p.cd<=0)takeNails(1);if(firing&&S.nails>0){if(S.spin===0)sfx('whir');S.spin=Math.min(1,S.spin+dt*2.2);
-      if(S.spin>=1&&p.cd<=0&&takeNails(1)){const t=inFront(p.x,p.y,fa,260,.1)[0];fireA(p.x+Math.cos(fa+1.2)*6,p.y+Math.sin(fa+1.2)*6,fa+(Math.random()-.5)*.08,13,SHOT_H,1,aimPitch(t)+(Math.random()-.5)*.04);
+      if(S.spin>=1&&p.cd<=0&&takeNails(1)){const t=null;fireA(p.x+Math.cos(fa+1.2)*6,p.y+Math.sin(fa+1.2)*6,fa+(Math.random()-.5)*.08,13,SHOT_H,1,aimPitch(t)+(Math.random()-.5)*.04);
         p.cd=.055;p.recoil=.7;S.kick=.25;sfx('nail')}}}
   else if(S.tool==='pile'){if(firing&&p.cd<=0&&!(p.pileT<.7)){p.pileT=0;p.cd=1.05;p.pileHit=1;sfx('whoosh')}}
-  else if(S.tool==='nail'){if(firing&&p.cd<=0&&takeNails(1)){const t=inFront(p.x,p.y,fa,260,.13)[0];const ang=t?Math.atan2(t.y-p.y,t.x-p.x):fa;
-      fireA(p.x+Math.cos(fa+1.2)*6,p.y+Math.sin(fa+1.2)*6,ang+(Math.random()-.5)*.03,9,SHOT_H,1,aimPitch(t)+(Math.random()-.5)*.02);p.cd=.3-.018*(S.nailLv-1);p.recoil=1;sfx('nail')}}
+  else if(S.tool==='nail'){if(firing&&p.cd<=0&&takeNails(1)){const t=null,ang=fa;
+      fireA(p.x+Math.cos(fa+1.2)*6,p.y+Math.sin(fa+1.2)*6,ang+(Math.random()-.5)*.012,9,SHOT_H,1,aimPitch(t)+(Math.random()-.5)*.008);p.cd=.3-.018*(S.nailLv-1);p.recoil=1;sfx('nail')}}
   else if(S.tool==='hammer'){if(firing&&p.cd<=0&&(p.swingT===undefined||p.swingT>=.8)){p.swingT=0;p.cd=.8;p.hitDue=1;sfx('whoosh')}}
   else if(S.tool==='crowbar'){if(firing&&p.cd<=0&&!(p.crowT<.38)){p.crowT=0;p.cd=.38;p.crowHit=1;sfx('swish')}}
-  else if(S.tool==='roofer'){if(firing&&p.cd<=0&&(S.rn=takeNails(5))){for(let k=0;k<S.rn;k++)fireA(p.x+Math.cos(fa+1.2)*6,p.y+Math.sin(fa+1.2)*6,fa+(k-(S.rn-1)/2)*.09+(Math.random()-.5)*.04,8,SHOT_H,1,p.pitch+(Math.random()-.5)*.06);p.cd=.6;p.recoil=1.6;S.kick=.5;sfx('roofer')}}
-  else if(S.tool==='rivet'){if(firing&&p.cd<=0){const tg=inFront(p.x,p.y,fa,300,.08)[0],ang=tg?Math.atan2(tg.y-p.y,tg.x-p.x):fa;fireA(p.x+Math.cos(fa+1.2)*6,p.y+Math.sin(fa+1.2)*6,ang,55,SHOT_H,1,aimPitch(tg));
+  else if(S.tool==='roofer'){if(firing&&p.cd<=0&&(S.rn=takeNails(5))){for(let k=0;k<S.rn;k++)fireA(p.x+Math.cos(fa+1.2)*6,p.y+Math.sin(fa+1.2)*6,fa+(k-(S.rn-1)/2)*.09+(Math.random()-.5)*.04,8,SHOT_H,1,aimPitch()+(Math.random()-.5)*.06);p.cd=.6;p.recoil=1.6;S.kick=.5;sfx('roofer')}}
+  else if(S.tool==='rivet'){if(firing&&p.cd<=0){const tg=null,ang=fa;fireA(p.x+Math.cos(fa+1.2)*6,p.y+Math.sin(fa+1.2)*6,ang,55,SHOT_H,1,aimPitch(tg));
       const sh=S.shots[S.shots.length-1];sh.pierce=2;sh.big=1;sh.vx*=1.4;sh.vy*=1.4;sh.hit=new Set();p.cd=.9;p.recoil=2;S.kick=.8;sfx('rivet');S.shake=Math.max(S.shake,3)}}
   else if(S.tool==='torch'){if(firing&&S.gas>0){S.torching=1;S.gas=Math.max(0,S.gas-12*dt*S.fuelMul*(1-.04*(WL-1)));for(const q of inFront(p.x,p.y,fa,78,.42)){hurt(q,30*dt);q.burn=1.6;if(Math.random()<dt*8||q.dead)hitMark(q)}
       for(let k=0;k<2;k++){const a=fa+(Math.random()-.5)*.5,v=160+Math.random()*120;S.parts.push({x:p.x+Math.cos(fa)*14,y:p.y+Math.sin(fa)*14,vx:Math.cos(a)*v,vy:Math.sin(a)*v,h:.85,vh:(Math.random()-.3)*.6,life:.28+Math.random()*.15,col:Math.random()<.5?'#ff8a2a':'#ffd060',s:4+Math.random()*3,g:1,fl:1})}
